@@ -1,0 +1,53 @@
+import { addDays } from './dates'
+import type { Day, GroupId, Habit, Span } from './types'
+
+export type Goal = Pick<Span, 'period' | 'target' | 'minutes'>
+
+export const isPaused = (h: Habit) => !!h.spans[h.spans.length - 1]?.to
+export const currentGoal = (h: Habit): Goal => h.spans[h.spans.length - 1]
+
+const sameGoal = (a: Goal, b: Goal) => a.period === b.period && a.target === b.target && a.minutes === b.minutes
+
+/** Ends the open span the day before `today`; a span that began today just disappears. */
+const closeSpans = (spans: Span[], today: Day): Span[] =>
+  spans.flatMap((s) => (s.to ? [s] : s.from >= today ? [] : [{ ...s, to: addDays(today, -1) }]))
+
+/** Opens a span today, or reopens the last one if it is the same goal and ended yesterday. */
+const openSpan = (spans: Span[], { period, target, minutes }: Goal, today: Day): Span[] => {
+  const last = spans[spans.length - 1]
+  if (last && last.to === addDays(today, -1) && sameGoal(last, { period, target, minutes })) {
+    return [...spans.slice(0, -1), { period, target, minutes, from: last.from }]
+  }
+  return [...spans, { period, target, minutes, from: today }]
+}
+
+export function changeGoal(h: Habit, goal: Goal, today: Day): Habit {
+  if (sameGoal(currentGoal(h), goal)) return h
+  return { ...h, spans: openSpan(closeSpans(h.spans, today), goal, today) }
+}
+
+export function pause(h: Habit, today: Day): Habit {
+  const spans = closeSpans(h.spans, today)
+  // Started today: keep today as its only day so the goal isn't lost.
+  return { ...h, spans: spans.length ? spans : [{ ...currentGoal(h), from: today, to: today }] }
+}
+
+export function resume(h: Habit, today: Day): Habit {
+  return { ...h, spans: openSpan(h.spans.filter((s) => s.to! < today), currentGoal(h), today) }
+}
+
+const starter: [string, string, string, GroupId, Goal][] = [
+  ['quran-read', 'Read Quran', '📖', 'quran', { period: 'day', target: 1 }],
+  ['quran-memorize', 'Memorize Quran', '🌙', 'quran', { period: 'day', target: 1, minutes: 30 }],
+  ['spanish', 'Study Spanish', '💃', 'learning', { period: 'day', target: 1, minutes: 15 }],
+  ['skin', 'Skin routine', '🧴', 'care', { period: 'day', target: 1 }],
+  ['english', 'Practice English', '💬', 'learning', { period: 'week', target: 4, minutes: 30 }],
+  ['career', 'Career path study', '🎯', 'learning', { period: 'week', target: 4 }],
+  ['gym', 'Gym', '💪', 'care', { period: 'week', target: 3 }],
+  ['hair', 'Hair routine', '🎀', 'care', { period: 'week', target: 2 }],
+  ['outing', 'Go out', '☕', 'out', { period: 'month', target: 1 }],
+  ['mama', 'Out with Mama', '💛', 'out', { period: 'month', target: 2 }],
+]
+
+export const starterHabits = (from: Day): Habit[] =>
+  starter.map(([id, name, emoji, group, goal]) => ({ id, name, emoji, group, spans: [{ ...goal, from }] }))
