@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HabitIcon } from '../components/HabitIcon'
 import { Icon } from '../components/Icon'
 import { percent, times } from '../components/format'
 import { addDays, addMonths, daysBetween, format, monthEnd, monthStart, weekStart } from '../domain/dates'
@@ -68,7 +69,8 @@ export function Month({ data, today, openDay }: { data: AppData; today: Day; ope
                 const r = ratio(monthScore(h, logs, month, today))
                 return (
                   <li key={h.id}>
-                    <span className="name" dir="auto">{h.emoji} {h.name}</span>
+                    <HabitIcon habit={h} />
+                    <span className="name" dir="auto">{h.name}</span>
                     <b>{percent(r)}</b>
                     <span className="bar"><i style={{ width: `${(r ?? 0) * 100}%` }} /></span>
                     <small>{times(countDone(logs, h.id, month, last))}{r === null && last >= today ? ' · still in progress' : ''}</small>

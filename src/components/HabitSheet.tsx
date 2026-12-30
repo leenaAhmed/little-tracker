@@ -3,6 +3,7 @@ import { changeGoal, currentGoal, isPaused, pause, resume, type Goal } from '../
 import { GROUPS, type Day, type GroupId, type Habit, type Period } from '../domain/types'
 import { TimeRow } from '../screens/Settings'
 import { Icon } from './Icon'
+import { IconPicker } from './IconPicker'
 
 interface Props {
   habit: Habit | null
@@ -22,7 +23,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const goal: Goal = habit ? currentGoal(habit) : { period: 'day', target: 1 }
   const [name, setName] = useState(habit?.name ?? '')
-  const [emoji, setEmoji] = useState(habit?.emoji ?? '🌱')
+  const [icon, setIcon] = useState(habit?.icon ?? 'sprout')
   const [group, setGroup] = useState<GroupId>(habit?.group ?? 'learning')
   const [period, setPeriod] = useState(goal.period)
   const [target, setTarget] = useState(goal.target)
@@ -39,7 +40,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const next: Goal = { period, target, minutes: minutes || undefined }
-    const details = { name: name.trim(), emoji: emoji.trim() || '🌱', group, remindAt: remindAt ?? undefined }
+    const details = { name: name.trim(), icon, group, remindAt: remindAt ?? undefined }
     save(
       habit
         ? { ...(paused ? habit : changeGoal(habit, next, today)), ...details }
@@ -57,8 +58,8 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
           <button className="link strong" disabled={!name.trim()}>Save</button>
         </header>
 
-        <div className="field name-row">
-          <label>Icon<input className="emoji-input" value={emoji} onChange={(e) => setEmoji(e.target.value)} maxLength={8} /></label>
+        <div className="name-row">
+          <IconPicker value={icon} group={group} onChange={setIcon} />
           <label>Name<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={40} required /></label>
         </div>
 

@@ -57,6 +57,28 @@ export function monthScore(habit: Habit, logs: Logs, month: Day, today: Day): Sc
   return total
 }
 
+/**
+ * Goal periods met in a row, counting back from now: days, weeks or months.
+ * The running period adds to the streak once met, and doesn't break it before that.
+ */
+export function streak(habit: Habit, logs: Logs, today: Day): number {
+  const kind = spanAt(habit, today)?.period
+  let run = 0
+  let day = today
+  for (let span = spanAt(habit, day); span && span.period === kind; span = spanAt(habit, day)) {
+    const { from, to } = periodOf(day, span.period)
+    const start = from > span.from ? from : span.from
+    const end = span.to && span.to < to ? span.to : to
+    const target = Math.max(1, Math.round((span.target * (daysBetween(start, end) + 1)) / (daysBetween(from, to) + 1)))
+    if (countDone(logs, habit.id, start, end) >= target) {
+      // A goal changed midway splits one period in two; count it once.
+      if (start === from || !spanAt(habit, addDays(start, -1))) run++
+    } else if (end < today) break
+    day = addDays(start, -1)
+  }
+  return run
+}
+
 /** Average across habits, so a daily habit doesn't outweigh a monthly one. */
 export function overallRatio(habits: Habit[], logs: Logs, month: Day, today: Day): number | null {
   const all = habits.map((h) => ratio(monthScore(h, logs, month, today))).filter((r) => r !== null)

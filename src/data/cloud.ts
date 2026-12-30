@@ -12,12 +12,16 @@ const PAGE = 1000
 export async function pull(): Promise<Remote> {
   const { data: habits } = await cloud.from('habits').select('data, deleted').order('position').throwOnError()
   const logs: AppData['logs'] = {}
+  const notes: Remote['notes'] = {}
   for (let from = 0; ; from += PAGE) {
-    const { data } = await cloud.from('logs').select('day, ids').order('day').range(from, from + PAGE - 1).throwOnError()
-    for (const row of data) logs[row.day] = row.ids
+    const { data } = await cloud.from('logs').select('day, ids, notes').order('day').range(from, from + PAGE - 1).throwOnError()
+    for (const row of data) {
+      logs[row.day] = row.ids
+      if (row.notes && Object.keys(row.notes).length) notes[row.day] = row.notes
+    }
     if (data.length < PAGE) break
   }
-  return { habits: habits.map((r) => ({ habit: r.data as Habit, deleted: r.deleted })), logs }
+  return { habits: habits.map((r) => ({ habit: r.data as Habit, deleted: r.deleted })), logs, notes }
 }
 
 export async function push(user_id: string, data: AppData, pending: Pending) {
@@ -31,6 +35,6 @@ export async function push(user_id: string, data: AppData, pending: Pending) {
     await cloud.from('habits').upsert(rows).throwOnError()
   }
   if (days.length) {
-    await cloud.from('logs').upsert(days.map((day) => ({ user_id, day, ids: data.logs[day] ?? [] }))).throwOnError()
+    await cloud.from('logs').upsert(days.map((day) => ({ user_id, day, ids: data.logs[day] ?? [], notes: data.notes?.[day] ?? {} }))).throwOnError()
   }
 }

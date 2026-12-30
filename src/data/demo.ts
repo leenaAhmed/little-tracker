@@ -20,6 +20,7 @@ export function demoData(today: Day): AppData {
     logs[addDays(from, i)] = habits.filter((h) => random() < CHANCE[h.id] * growth).map((h) => h.id)
   }
   logs[today] = ['quran-read', 'skin']
-  return { version: 1, habits, logs }
+  const notes = { [addDays(today, -1)]: { 'quran-memorize': 'Al-Mulk, ayah 1 to 10', spanish: 'Lesson 12' } }
+  return { version: 1, habits, logs, notes }
 }
 

@@ -21,6 +21,11 @@ interface State {
 const DATA = 'little:data'
 const META = 'little:sync'
 const read = <T>(key: string): T | null => JSON.parse(localStorage.getItem(key) ?? 'null')
+/** Data saved before habits had drawn icons kept an emoji instead. */
+const withIcons = (data: AppData | null) => {
+  const starters = new Map(starterHabits('2026-01-01').map((h) => [h.id, h.icon]))
+  return data && { ...data, habits: data.habits.map((h) => (h.icon ? h : { ...h, icon: starters.get(h.id) ?? 'sprout' })) }
+}
 const fresh = () => ({
   data: { version: 1, habits: starterHabits(toDay(new Date())), logs: {} } as AppData,
   pending: { habits: {}, days: {} } as Pending,
@@ -29,7 +34,7 @@ const fresh = () => ({
 
 let state: State = {
   ...fresh(),
-  ...(isDemo ? { data: demoData(toDay(new Date())) } : { data: read<AppData>(DATA) ?? fresh().data, ...(read<Pick<State, 'pending' | 'owner'>>(META) ?? {}) }),
+  ...(isDemo ? { data: demoData(toDay(new Date())) } : { data: withIcons(read<AppData>(DATA)) ?? fresh().data, ...(read<Pick<State, 'pending' | 'owner'>>(META) ?? {}) }),
   user: null,
   status: 'idle',
 }
@@ -64,6 +69,11 @@ export function toggle(id: string, day: Day) {
   edit({ ...state.data, logs: { ...state.data.logs, [day]: next } }, { days: [day] })
 }
 
+export function setNote(id: string, day: Day, text: string) {
+  const { [id]: _, ...others } = state.data.notes?.[day] ?? {}
+  edit({ ...state.data, notes: { ...state.data.notes, [day]: text ? { ...others, [id]: text } : others } }, { days: [day] })
+}
+
 export function saveHabit(habit: Habit) {
   const { habits } = state.data
   const exists = habits.some((h) => h.id === habit.id)
@@ -71,10 +81,15 @@ export function saveHabit(habit: Habit) {
 }
 
 export function deleteHabit(id: string) {
-  const days = Object.keys(state.data.logs).filter((d) => state.data.logs[d].includes(id))
   const logs = { ...state.data.logs }
-  for (const d of days) logs[d] = logs[d].filter((x) => x !== id)
-  edit({ ...state.data, habits: state.data.habits.filter((h) => h.id !== id), logs }, { habits: [id], days })
+  const notes = { ...state.data.notes }
+  const days = [...new Set([...Object.keys(logs), ...Object.keys(notes)])].filter((d) => logs[d]?.includes(id) || notes[d]?.[id])
+  for (const d of days) {
+    logs[d] = (logs[d] ?? []).filter((x) => x !== id)
+    const { [id]: _, ...others } = notes[d] ?? {}
+    notes[d] = others
+  }
+  edit({ ...state.data, habits: state.data.habits.filter((h) => h.id !== id), logs, notes }, { habits: [id], days })
 }
 
 let timer: ReturnType<typeof setTimeout> | undefined

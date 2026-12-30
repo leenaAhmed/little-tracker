@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HabitIcon } from '../components/HabitIcon'
 import { HabitSheet } from '../components/HabitSheet'
 import { Icon } from '../components/Icon'
 import { goalText } from '../components/format'
@@ -10,16 +11,17 @@ interface Props {
   today: Day
   save: (h: Habit) => void
   remove: (id: string) => void
+  openHabit: (id: string) => void
 }
 
-export function Habits({ habits, today, save, remove }: Props) {
-  const [editing, setEditing] = useState<Habit | 'new' | null>(null)
+export function Habits({ habits, today, save, remove, openHabit }: Props) {
+  const [adding, setAdding] = useState(false)
   const paused = habits.filter(isPaused)
 
   const row = (h: Habit) => (
     <li key={h.id}>
-      <button className={`habit g-${h.group}`} onClick={() => setEditing(h)}>
-        <span className="emoji" aria-hidden="true">{h.emoji}</span>
+      <button className={`habit g-${h.group}`} onClick={() => openHabit(h.id)}>
+        <HabitIcon habit={h} />
         <span className="text">
           <b dir="auto">{h.name}</b>
           <small>{goalText(currentGoal(h))}</small>
@@ -33,7 +35,7 @@ export function Habits({ habits, today, save, remove }: Props) {
     <>
       <header className="top split">
         <h1>Habits</h1>
-        <button className="primary" onClick={() => setEditing('new')}><Icon name="plus" /> Add habit</button>
+        <button className="primary" onClick={() => setAdding(true)}><Icon name="plus" /> Add habit</button>
       </header>
       {GROUPS.map((g) => {
         const list = habits.filter((h) => h.group === g.id && !isPaused(h))
@@ -50,8 +52,8 @@ export function Habits({ habits, today, save, remove }: Props) {
           <ul className="cards">{paused.map(row)}</ul>
         </section>
       )}
-      {editing && (
-        <HabitSheet habit={editing === 'new' ? null : editing} today={today} save={save} remove={remove} close={() => setEditing(null)} />
+      {adding && (
+        <HabitSheet habit={null} today={today} save={save} remove={remove} close={() => setAdding(false)} />
       )}
     </>
   )

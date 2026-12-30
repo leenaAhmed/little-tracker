@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HabitIcon } from '../components/HabitIcon'
 import { percent, times } from '../components/format'
 import { format } from '../domain/dates'
 import { highlights, type HabitTotal } from '../domain/progress'
@@ -68,7 +69,7 @@ export function Highlights({ data, today }: { data: AppData; today: Day }) {
           <ul className="totals">
             {ranked.map((t) => (
               <li key={t.habit.id} className={`g-${t.habit.group}`}>
-                <span className="emoji" aria-hidden="true">{t.habit.emoji}</span>
+                <HabitIcon habit={t.habit} />
                 <span dir="auto">{t.habit.name}</span>
                 <b>{times(t.times)}</b>
               </li>
@@ -83,7 +84,7 @@ export function Highlights({ data, today }: { data: AppData; today: Day }) {
 const Fact = ({ title, item, note }: { title: string; item: HabitTotal; note: string }) => (
   <div className={`fact g-${item.habit.group}`}>
     <h2>{title}</h2>
-    <b dir="auto">{item.habit.emoji} {item.habit.name}</b>
+    <b dir="auto">{item.habit.name}</b>
     <small>{note}</small>
   </div>
 )

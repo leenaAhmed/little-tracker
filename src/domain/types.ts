@@ -20,7 +20,8 @@ export interface Span {
 export interface Habit {
   id: string
   name: string
-  emoji: string
+  /** A name from the ICONS list. */
+  icon: string
   group: GroupId
   spans: Span[]
   /** Reminder time as HH:MM, on days it still needs doing. */
@@ -32,6 +33,8 @@ export interface AppData {
   habits: Habit[]
   /** For each day, the ids of the habits done. */
   logs: Record<Day, string[]>
+  /** Notes by day, then habit id. */
+  notes?: Record<Day, Record<string, string>>
 }
 
 export const GROUPS: { id: GroupId; name: string }[] = [

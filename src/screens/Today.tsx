@@ -1,4 +1,8 @@
+import { useState } from 'react'
+import { HabitIcon } from '../components/HabitIcon'
+import { HabitSheet } from '../components/HabitSheet'
 import { Icon } from '../components/Icon'
+import { deleteHabit, saveHabit } from '../data/little'
 import { addDays, daysBetween, format, periodOf } from '../domain/dates'
 import { countDone, dayRatio, isDone, spanAt } from '../domain/progress'
 import type { AppData, Day, Habit, Period } from '../domain/types'
@@ -9,6 +13,7 @@ interface Props {
   day: Day
   setDay: (d: Day) => void
   toggle: (id: string, day: Day) => void
+  openHabit: (id: string) => void
   signedIn: boolean
   openSettings: () => void
 }
@@ -19,8 +24,9 @@ const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
   { period: 'month', title: 'This month', pastTitle: 'That month' },
 ]
 
-export function Today({ data, today, day, setDay, toggle, signedIn, openSettings }: Props) {
+export function Today({ data, today, day, setDay, toggle, openHabit, signedIn, openSettings }: Props) {
   const { habits, logs } = data
+  const [adding, setAdding] = useState(false)
   const strip = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   const active = habits.filter((h) => spanAt(h, day))
   const daily = active.filter((h) => spanAt(h, day)!.period === 'day')
@@ -34,7 +40,10 @@ export function Today({ data, today, day, setDay, toggle, signedIn, openSettings
           <h1>{day === today ? 'Today' : format(day, { weekday: 'long' })}</h1>
           <p>{format(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p>
         </div>
-        <button className="round" aria-label="Settings" onClick={openSettings}><Icon name="bell" /></button>
+        <div className="actions">
+          <button className="round" aria-label="Settings" onClick={openSettings}><Icon name="bell" /></button>
+          <button className="round" aria-label="Add habit" onClick={() => setAdding(true)}><Icon name="plus" /></button>
+        </div>
       </header>
 
       <div className="strip" role="group" aria-label="Last seven days">
@@ -71,6 +80,7 @@ export function Today({ data, today, day, setDay, toggle, signedIn, openSettings
           </div>
           <p>
             <b>{allDone ? 'All your daily steps are done' : `${doneDaily} of ${daily.length} daily steps`}</b>
+            <small>{allDone ? 'Rest easy, you earned it' : `${daily.length - doneDaily} to go`}</small>
           </p>
         </section>
       )}
@@ -82,23 +92,32 @@ export function Today({ data, today, day, setDay, toggle, signedIn, openSettings
       {SECTIONS.map(({ period, title, pastTitle }) => {
         const list = active.filter((h) => spanAt(h, day)!.period === period)
         if (!list.length) return null
+        const met = list.filter((h) => {
+          const { from, to } = periodOf(day, period)
+          return countDone(logs, h.id, from, to) >= spanAt(h, day)!.target
+        }).length
         const current = periodOf(day, period).to >= today
         return (
           <section key={period}>
-            <h2>{current ? title : pastTitle}</h2>
+            <div className="section-head">
+              <h2>{current ? title : pastTitle}</h2>
+              <small>{met} of {list.length} {period === 'day' ? 'done' : 'goals met'}</small>
+            </div>
             <ul className="cards">
               {list.map((h) => (
-                <HabitRow key={h.id} habit={h} logs={logs} day={day} today={today} onToggle={() => toggle(h.id, day)} />
+                <HabitRow key={h.id} habit={h} logs={logs} day={day} today={today} onToggle={() => toggle(h.id, day)} onOpen={() => openHabit(h.id)} />
               ))}
             </ul>
           </section>
         )
       })}
+
+      {adding && <HabitSheet habit={null} today={today} save={saveHabit} remove={deleteHabit} close={() => setAdding(false)} />}
     </>
   )
 }
 
-function HabitRow({ habit, logs, day, today, onToggle }: { habit: Habit; logs: AppData['logs']; day: Day; today: Day; onToggle: () => void }) {
+function HabitRow({ habit, logs, day, today, onToggle, onOpen }: { habit: Habit; logs: AppData['logs']; day: Day; today: Day; onToggle: () => void; onOpen: () => void }) {
   const { period, target, minutes } = spanAt(habit, day)!
   const done = isDone(logs, habit.id, day)
   const { from, to } = periodOf(day, period)
@@ -115,9 +134,9 @@ function HabitRow({ habit, logs, day, today, onToggle }: { habit: Habit; logs: A
   }
 
   return (
-    <li>
-      <button className={`habit g-${habit.group}`} role="checkbox" aria-checked={done} onClick={onToggle}>
-        <span className="emoji" aria-hidden="true">{habit.emoji}</span>
+    <li className={`split-row${done ? ' done' : ''}`}>
+      <button className="habit" onClick={onOpen}>
+        <HabitIcon habit={habit} />
         <span className="text">
           <b dir="auto">{habit.name}</b>
           {note && <small>{note}</small>}
@@ -127,6 +146,8 @@ function HabitRow({ habit, logs, day, today, onToggle }: { habit: Habit; logs: A
             </span>
           )}
         </span>
+      </button>
+      <button className="tick-area" role="checkbox" aria-checked={done} aria-label={`${habit.name} done`} onClick={onToggle}>
         <span className="tick"><Icon name="check" /></span>
       </button>
     </li>

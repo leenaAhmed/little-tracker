@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { demoData } from '../data/demo'
 import { addDays, weekStart } from './dates.ts'
 import { changeGoal, pause, resume } from './habits.ts'
-import { dayRatio, highlights, monthScore, ratio } from './progress.ts'
+import { dayRatio, highlights, monthScore, ratio, streak } from './progress.ts'
 import type { AppData, Day, Habit, Period } from './types.ts'
 
 const habit = (period: Period, target: number, from: Day = '2026-01-01', to?: Day): Habit => ({
-  id: 'h', name: 'H', emoji: '', group: 'care', spans: [{ period, target, from, to }],
+  id: 'h', name: 'H', icon: 'sprout', group: 'care', spans: [{ period, target, from, to }],
 })
 const log = (...days: Day[]): AppData['logs'] => Object.fromEntries(days.map((d) => [d, ['h']]))
 const range = (from: Day, n: number) => Array.from({ length: n }, (_, i) => addDays(from, i))
@@ -50,6 +50,30 @@ describe('monthScore', () => {
     expect(monthScore(habit('day', 1, '2024-01-01'), {}, '2024-02-01', '2024-04-01').target).toBe(29)
     expect(monthScore(habit('day', 1), {}, '2026-04-01', '2026-06-01').target).toBe(30)
     expect(monthScore(habit('day', 1), {}, '2026-10-01', '2026-12-01').target).toBe(31)
+  })
+})
+
+describe('streak', () => {
+  const today = '2026-05-20' // Wednesday
+  it('counts days back, and today only once done', () => {
+    const h = habit('day', 1)
+    expect(streak(h, log(...range('2026-05-15', 5)), today)).toBe(5)
+    expect(streak(h, log(...range('2026-05-15', 6)), today)).toBe(6)
+    expect(streak(h, log('2026-05-15', '2026-05-16', '2026-05-18', '2026-05-19'), today)).toBe(2)
+    expect(streak(h, log('2026-05-18'), today)).toBe(0)
+  })
+  it('counts weeks for a weekly goal', () => {
+    const days = ['2026-05-02', '2026-05-04', '2026-05-09', '2026-05-11']
+    expect(streak(habit('week', 2), log(...days, '2026-05-16'), today)).toBe(2)
+    expect(streak(habit('week', 2), log(...days, '2026-05-16', '2026-05-17'), today)).toBe(3)
+  })
+  it('stops at the start and is zero while paused', () => {
+    expect(streak(habit('day', 1, '2026-05-19'), log(...range('2026-05-10', 11)), today)).toBe(2)
+    expect(streak(habit('day', 1, '2026-05-01', '2026-05-19'), log(...range('2026-05-10', 10)), today)).toBe(0)
+  })
+  it('counts a week once when its goal changed midway', () => {
+    const h = changeGoal(habit('week', 7), { period: 'week', target: 6 }, '2026-05-13')
+    expect(streak(h, log(...range('2026-05-09', 12)), today)).toBe(1)
   })
 })
 

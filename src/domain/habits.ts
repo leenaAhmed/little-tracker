@@ -37,17 +37,17 @@ export function resume(h: Habit, today: Day): Habit {
 }
 
 const starter: [string, string, string, GroupId, Goal][] = [
-  ['quran-read', 'Read Quran', '📖', 'quran', { period: 'day', target: 1 }],
-  ['quran-memorize', 'Memorize Quran', '🌙', 'quran', { period: 'day', target: 1, minutes: 30 }],
-  ['spanish', 'Study Spanish', '💃', 'learning', { period: 'day', target: 1, minutes: 15 }],
-  ['skin', 'Skin routine', '🧴', 'care', { period: 'day', target: 1 }],
-  ['english', 'Practice English', '💬', 'learning', { period: 'week', target: 4, minutes: 30 }],
-  ['career', 'Career path study', '🎯', 'learning', { period: 'week', target: 4 }],
-  ['gym', 'Gym', '💪', 'care', { period: 'week', target: 3 }],
-  ['hair', 'Hair routine', '🎀', 'care', { period: 'week', target: 2 }],
-  ['outing', 'Go out', '☕', 'out', { period: 'month', target: 1 }],
-  ['mama', 'Out with Mama', '💛', 'out', { period: 'month', target: 2 }],
+  ['quran-read', 'Read Quran', 'book', 'quran', { period: 'day', target: 1 }],
+  ['quran-memorize', 'Memorize Quran', 'moon', 'quran', { period: 'day', target: 1, minutes: 30 }],
+  ['spanish', 'Study Spanish', 'languages', 'learning', { period: 'day', target: 1, minutes: 15 }],
+  ['skin', 'Skin routine', 'flower', 'care', { period: 'day', target: 1 }],
+  ['english', 'Practice English', 'chat', 'learning', { period: 'week', target: 4, minutes: 30 }],
+  ['career', 'Career path study', 'target', 'learning', { period: 'week', target: 4 }],
+  ['gym', 'Gym', 'dumbbell', 'care', { period: 'week', target: 3 }],
+  ['hair', 'Hair routine', 'scissors', 'care', { period: 'week', target: 2 }],
+  ['outing', 'Go out', 'coffee', 'out', { period: 'month', target: 1 }],
+  ['mama', 'Out with Mama', 'heart', 'out', { period: 'month', target: 2 }],
 ]
 
 export const starterHabits = (from: Day): Habit[] =>
-  starter.map(([id, name, emoji, group, goal]) => ({ id, name, emoji, group, spans: [{ ...goal, from }] }))
+  starter.map(([id, name, icon, group, goal]) => ({ id, name, icon, group, spans: [{ ...goal, from }] }))

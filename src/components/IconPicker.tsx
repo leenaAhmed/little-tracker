@@ -1,0 +1,46 @@
+import { ChevronDown } from 'lucide-react'
+import { useRef, useState } from 'react'
+import type { GroupId } from '../domain/types'
+import { Glyph, ICONS } from './HabitIcon'
+
+/** The current icon as a button; tapping it opens the full set as a dropdown. */
+export function IconPicker({ value, group, onChange }: { value: string; group: GroupId; onChange: (name: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+
+  const close = () => {
+    setOpen(false)
+    button.current?.focus()
+  }
+
+  return (
+    <div
+      className={`icon-picker g-${group}`}
+      onKeyDown={(e) => {
+        // Closes the dropdown only, not the sheet around it.
+        if (open && e.key === 'Escape') {
+          e.preventDefault()
+          close()
+        }
+      }}
+    >
+      <span className="label" aria-hidden="true">Icon</span>
+      <button ref={button} type="button" className="icon-button" aria-label={`Icon: ${value}`} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Glyph name={value} />
+        <ChevronDown className="chevron" aria-hidden="true" />
+      </button>
+      {open && (
+        <>
+          <div className="catcher" onClick={close} />
+          <div className="icons" role="group" aria-label="Choose an icon">
+            {Object.keys(ICONS).map((name) => (
+              <button key={name} type="button" aria-label={name} aria-pressed={value === name} onClick={() => { onChange(name); close() }}>
+                <Glyph name={name} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
