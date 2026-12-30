@@ -3,8 +3,10 @@ import { cloud } from './cloud.ts'
 export interface Reminders {
   nudge_at: string | null
   night_at: string | null
+  /** One message a day, at a changing time, when there are no steps yet. */
+  checkin: boolean
 }
-export const DEFAULTS: Reminders = { nudge_at: '18:00', night_at: '21:00' }
+export const DEFAULTS: Reminders = { nudge_at: '18:00', night_at: '21:00', checkin: true }
 
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
@@ -21,7 +23,7 @@ async function call<T>(action: 'key' | 'test' | 'nudge', details?: object): Prom
 }
 
 export async function loadReminders(): Promise<Reminders> {
-  const { data } = await cloud.from('reminders').select('nudge_at, night_at').maybeSingle().throwOnError()
+  const { data } = await cloud.from('reminders').select('nudge_at, night_at, checkin').maybeSingle().throwOnError()
   return data ?? DEFAULTS
 }
 

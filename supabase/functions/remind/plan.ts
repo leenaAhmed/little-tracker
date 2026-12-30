@@ -30,9 +30,12 @@ export function localNow(date: Date, timeZone: string): { today: Day; time: stri
   return { today: text.slice(0, 10), time: text.slice(11, 16) }
 }
 
+/** Goes up by one a day, so messages take turns. */
+export const turnOf = (today: Day) => daysBetween('2026-01-01', today) + 3650
+
 export function plan(data: Pick<AppData, 'habits' | 'logs'>, settings: Settings, today: Day, now: string): Reminder[] {
   const { habits, logs } = data
-  const turn = daysBetween('2026-01-01', today) + 3650
+  const turn = turnOf(today)
   const left = needsToday(habits, logs, today)
   const badge = left.length
   const out: Reminder[] = []

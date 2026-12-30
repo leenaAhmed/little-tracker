@@ -2,8 +2,10 @@ import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import { addDays } from '../../../src/domain/dates.ts'
 import type { AppData, Habit } from '../../../src/domain/types.ts'
+import { needsToday } from '../../../src/domain/progress.ts'
+import { checkinDue, checkinMessage, type GroupNews } from './checkin.ts'
 import { cheerMessage, nudgeMessage, testMessage, type Message } from './messages.ts'
-import { localNow, plan } from './plan.ts'
+import { localNow, plan, turnOf, type Reminder } from './plan.ts'
 
 const APP_URL = 'https://getlittle.vercel.app/'
 const PUSH_HOSTS = ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com', '.notify.windows.com']
@@ -84,6 +86,27 @@ async function nudge(from: string, to: string, groupId: string, cheer: boolean):
   return (await send(subs, message, `from:${from}`)) ? 'sent' : 'off'
 }
 
+/** Today's steps by the others in one of this person's groups. Counts only what the group can already see. */
+async function groupNews(userId: string, today: string, turn: number): Promise<GroupNews | undefined> {
+  const mine = await rows(db.from('group_members').select('group_id').eq('user_id', userId).order('group_id'))
+  if (!mine.length) return
+  // Half the turns are about groups, so halve it to visit every group.
+  const id = mine[Math.floor(turn / 2) % mine.length].group_id
+  const [groups, members, shared] = await Promise.all([
+    rows(db.from('groups').select('name').eq('id', id)),
+    rows(db.from('group_members').select('user_id').eq('group_id', id).neq('user_id', userId)),
+    rows(db.from('shared_habits').select('id').eq('group_id', id)),
+  ])
+  if (!groups.length || !members.length || !shared.length) return
+  const people = members.map((m: { user_id: string }) => m.user_id)
+  const [links, logs] = await Promise.all([
+    rows(db.from('shared_links').select('user_id, habit_id').in('shared_id', shared.map((s: { id: string }) => s.id)).in('user_id', people)),
+    rows(db.from('logs').select('user_id, ids').eq('day', today).in('user_id', people)),
+  ])
+  const done = new Map(logs.map((l: { user_id: string; ids: string[] }) => [l.user_id, l.ids]))
+  return { name: groups[0].name, steps: links.filter((l: { user_id: string; habit_id: string }) => done.get(l.user_id)?.includes(l.habit_id)).length }
+}
+
 async function remindUser(userId: string, subs: Subscription[], now: Date) {
   const settings = (await rows(db.from('reminders').select('*').eq('user_id', userId)))[0]
   if (!settings) return
@@ -95,7 +118,14 @@ async function remindUser(userId: string, subs: Subscription[], now: Date) {
   ])
   const habits = habitRows.map((r: { data: Habit }) => r.data)
   const logs: AppData['logs'] = Object.fromEntries(logRows.map((r: { day: string; ids: string[] }) => [r.day, r.ids]))
-  for (const { kind, ...message } of plan({ habits, logs }, settings, today, time)) {
+  const due: Reminder[] = plan({ habits, logs }, settings, today, time)
+  if (checkinDue({ habits, logs }, settings, userId, today, time)) {
+    const turn = turnOf(today)
+    // The message works without news too.
+    const news = await groupNews(userId, today, turn).catch((e) => void console.error('no group news', e))
+    due.push({ kind: 'checkin', badge: needsToday(habits, logs, today).length, ...checkinMessage(turn, news || undefined) })
+  }
+  for (const { kind, ...message } of due) {
     // Claiming first means overlapping runs can't send it twice.
     const claim = { user_id: userId, day: today, kind }
     const claimed = await rows(db.from('sent_reminders').upsert(claim, { ignoreDuplicates: true }).select())

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Switch } from '../../components/Switch'
 import { TimeRow } from '../../components/TimeRow'
 import { DEFAULTS, isPushOn, loadReminders, pushSupported, saveReminders, sendTest, turnOffPush, turnOnPush, type Reminders } from '../../data/push'
 
@@ -66,6 +67,7 @@ export function PushSettings({ userId }: { userId: string }) {
         <>
           <TimeRow label="Stop scrolling nudge" hint="One habit you haven't done" value={times.nudge_at} fallback="18:00" onChange={(nudge_at) => change({ ...times, nudge_at })} />
           <TimeRow label="Night reminder" hint="Everything left today" value={times.night_at} fallback="21:00" onChange={(night_at) => change({ ...times, night_at })} />
+          <Switch label="Daily check-in" hint="A surprise hello if you haven't started yet" checked={times.checkin} onChange={(checkin) => change({ ...times, checkin })} />
           <p className="hint">Nothing is sent when you're done. Set a time for one habit from the Habits tab.</p>
           <button className="soft" disabled={busy} onClick={() => attempt(async () => ((await sendTest()) ? 'Sent. It should show up in a few seconds.' : "It couldn't be sent. Turn reminders off and on again."))}>Send me a test</button>
           <button className="soft" disabled={busy} onClick={() => attempt(async () => { await turnOffPush(); setOn(false); return '' })}>Turn off on this phone</button>

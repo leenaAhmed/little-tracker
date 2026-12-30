@@ -1,3 +1,5 @@
+import { Switch } from './Switch'
+
 interface Props {
   label: string
   hint?: string
@@ -11,10 +13,7 @@ interface Props {
 export function TimeRow({ label, hint, value, fallback, onChange }: Props) {
   return (
     <div className="time-row">
-      <label className="switch">
-        <input type="checkbox" role="switch" checked={!!value} onChange={(e) => onChange(e.target.checked ? fallback : null)} />
-        <span><b>{label}</b>{hint && <small>{hint}</small>}</span>
-      </label>
+      <Switch label={label} hint={hint} checked={!!value} onChange={(on) => onChange(on ? fallback : null)} />
       {value && <input type="time" aria-label={`${label} time`} value={value} onChange={(e) => e.target.value && onChange(e.target.value)} />}
     </div>
   )
