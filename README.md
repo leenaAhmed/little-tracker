@@ -12,7 +12,7 @@ It is a web app (React, TypeScript, Vite) that installs from Safari with **Share
 | `npm run check` | Lint, test and build. Run it before pushing. |
 | `npm run preview` | Serve the last build, with offline support and notifications. |
 
-Pushing to `main` checks the code again and publishes it to GitHub Pages.
+Pushing to `main` publishes to https://getlittle.vercel.app through Vercel, and checks the code again on GitHub. The two are separate: a failed check does not stop the publish.
 
 ## Where things are
 

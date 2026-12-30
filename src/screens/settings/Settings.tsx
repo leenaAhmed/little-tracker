@@ -6,7 +6,7 @@ import { signOut, sync } from '../../data/sync'
 import { PushSettings } from './PushSettings'
 import { SignIn } from './SignIn'
 
-export function Settings({ back }: { back: () => void }) {
+export function Settings({ back, signedIn }: { back: () => void; signedIn: () => void }) {
   const { user, status, pending } = useLittle()
   const [problem, setProblem] = useState('')
   const [leaving, setLeaving] = useState(false)
@@ -45,7 +45,7 @@ export function Settings({ back }: { back: () => void }) {
           </section>
         </>
       ) : (
-        <SignIn />
+        <SignIn done={signedIn} />
       )}
     </>
   )

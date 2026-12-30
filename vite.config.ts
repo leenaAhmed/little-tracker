@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  // Relative paths, so the build works at any address (GitHub Pages serves it under /<repo>/).
+  // Relative paths, so the build works at any address.
   base: './',
   plugins: [
     react(),

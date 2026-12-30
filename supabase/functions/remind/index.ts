@@ -5,7 +5,7 @@ import type { AppData, Habit } from '../../../src/domain/types.ts'
 import { cheerMessage, nudgeMessage, testMessage, type Message } from './messages.ts'
 import { localNow, plan } from './plan.ts'
 
-const APP_URL = 'https://leenaahmed.github.io/little-tracker/'
+const APP_URL = 'https://getlittle.vercel.app/'
 const PUSH_HOSTS = ['web.push.apple.com', 'fcm.googleapis.com', 'updates.push.services.mozilla.com', '.notify.windows.com']
 
 const key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}').default

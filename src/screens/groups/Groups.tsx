@@ -11,7 +11,14 @@ import { Face } from './Face'
 import { GroupPage } from './GroupPage'
 import { JoinGroupSheet } from './JoinGroupSheet'
 
-export function Groups({ today, openSettings }: { today: Day; openSettings: () => void }) {
+interface Props {
+  today: Day
+  openSettings: () => void
+  /** For someone new, who has no tab bar yet: goes to their own first steps. */
+  skipInvite?: () => void
+}
+
+export function Groups({ today, openSettings, skipInvite }: Props) {
   const { user } = useLittle()
   const { groups, failed } = useGroups()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -32,6 +39,7 @@ export function Groups({ today, openSettings }: { today: Day; openSettings: () =
         <h1>{inviteCode() ? "You're invited to a group" : 'Better together'}</h1>
         <p>{inviteCode() ? 'Sign in or create an account to join it.' : 'Share a few habits with friends or family and cheer each other on.'}</p>
         <button className="primary" onClick={openSettings}>Sign in</button>
+        {skipInvite && <button className="link center" onClick={skipInvite}>Start on my own</button>}
       </div>
     )
   }
@@ -39,7 +47,7 @@ export function Groups({ today, openSettings }: { today: Day; openSettings: () =
   const sheets = (
     <>
       {sheet === 'create' && <CreateGroupSheet today={today} close={() => setSheet(null)} done={(id) => { setSheet(null); setOpenId(id) }} />}
-      {sheet === 'join' && <JoinGroupSheet close={() => { clearInvite(); setSheet(null) }} done={(id) => { clearInvite(); setSheet(null); setOpenId(id) }} />}
+      {sheet === 'join' && <JoinGroupSheet close={() => { clearInvite(); setSheet(null); skipInvite?.() }} done={(id) => { clearInvite(); setSheet(null); setOpenId(id) }} />}
     </>
   )
 

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useGroups } from '../data/groups'
 import { inviteCode } from '../data/invite'
 import { isDemo, useLittle } from '../data/store'
 import type { Day } from '../domain/types'
@@ -23,12 +24,17 @@ type View =
 export function App() {
   const today = useToday()
   const { data } = useLittle()
+  const { groups } = useGroups()
   const [view, setView] = useState<View>(inviteCode() ? { at: 'groups' } : { at: 'today' })
   useBadge(today)
 
   const habit = view.at === 'habit' ? data.habits.find((h) => h.id === view.id) : undefined
   // A habit deleted from its own page leaves nothing to show: fall back to where it was opened.
-  const at = view.at === 'habit' && !habit ? view.from : view.at
+  const wanted = view.at === 'habit' && !habit ? view.from : view.at
+  // Until there is a habit or a group, the other tabs are empty: no tab bar, only the first steps.
+  // Settings (to sign in) and a waiting invite have their own way back.
+  const isNew = !data.habits.length && !groups?.length
+  const at = isNew && wanted !== 'settings' && !(wanted === 'groups' && inviteCode()) ? 'today' : wanted
   const day = ('day' in view && view.day) || today
   const tab = view.at === 'habit' ? view.from : view.at
 
@@ -54,9 +60,9 @@ export function App() {
         )}
         {at === 'month' && <Month today={today} openDay={openDay} />}
         {at === 'highlights' && <Highlights today={today} />}
-        {at === 'groups' && <Groups today={today} openSettings={openSettings} />}
+        {at === 'groups' && <Groups today={today} openSettings={openSettings} skipInvite={isNew ? () => setView({ at: 'today' }) : undefined} />}
         {at === 'habits' && <Habits today={today} openHabit={(id) => setView({ at: 'habit', id, from: 'habits' })} />}
-        {at === 'settings' && <Settings back={() => setView({ at: 'today' })} />}
+        {at === 'settings' && <Settings back={() => setView({ at: isNew && inviteCode() ? 'groups' : 'today' })} signedIn={() => inviteCode() && setView({ at: 'groups' })} />}
         {at === 'habit' && habit && view.at === 'habit' && (
           <HabitDetails
             habit={habit}
@@ -67,7 +73,7 @@ export function App() {
           />
         )}
       </main>
-      <TabBar current={tab} open={(name) => setView({ at: name })} />
+      {!isNew && <TabBar current={tab} open={(name) => setView({ at: name })} />}
     </>
   )
 }

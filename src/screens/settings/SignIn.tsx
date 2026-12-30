@@ -11,7 +11,7 @@ const ERRORS: Record<string, string> = {
   signup_disabled: 'New accounts are closed.',
 }
 
-export function SignIn() {
+export function SignIn({ done }: { done: () => void }) {
   const [creating, setCreating] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -30,7 +30,7 @@ export function SignIn() {
     else if (!data.session) {
       setCreating(false)
       setNote('Open the link we emailed you, then sign in here.')
-    }
+    } else done()
   }
 
   return (
