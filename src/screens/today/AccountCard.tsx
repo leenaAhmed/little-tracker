@@ -16,14 +16,14 @@ const TEXT = {
 }
 
 /** For people without an account. Never in the way: a card now and then, otherwise just a link. */
-export function AccountCard({ today, openSignIn }: { today: Day; openSignIn: (creating: boolean) => void }) {
+export function AccountCard({ today, openSignIn }: { today: Day; openSignIn: (how: 'existing' | 'new') => void }) {
   const { data, user, owner } = useLittle()
   const [dismissed, setDismissed] = useState(dismissedDays)
   if (user) return null
 
   // An owner means there is an account already, only signed out or still loading.
   const prompt = owner ? null : accountPrompt(data.logs, dismissed)
-  if (!prompt) return <button className="link" onClick={() => openSignIn(false)}>Sign in to save your steps and get reminders</button>
+  if (!prompt) return <button className="link" onClick={() => openSignIn('existing')}>Sign in to save your steps and get reminders</button>
 
   const { title, body } = TEXT[prompt]
   return (
@@ -31,7 +31,7 @@ export function AccountCard({ today, openSignIn }: { today: Day; openSignIn: (cr
       <h2>{title}</h2>
       <p>{body}</p>
       <div>
-        <button className="primary" onClick={() => openSignIn(true)}>Create account</button>
+        <button className="primary" onClick={() => openSignIn('new')}>Create account</button>
         <button className="link" onClick={() => { dismissOn(today); setDismissed(dismissedDays()) }}>Not now</button>
       </div>
     </section>

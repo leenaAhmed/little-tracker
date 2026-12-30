@@ -3,7 +3,7 @@ import { goalText } from '../../components/format'
 import { Glyph } from '../../components/HabitIcon'
 import { sharedCategory } from '../../domain/categories'
 import { sharedGoal, type SharedHabit, type Standing } from '../../domain/groups'
-import { Face } from './Face'
+import { Face } from '../../components/Face'
 
 interface Props {
   habits: SharedHabit[]

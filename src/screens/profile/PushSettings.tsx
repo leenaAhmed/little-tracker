@@ -6,10 +6,10 @@ import { DEFAULTS, isPushOn, loadReminders, pushSupported, saveReminders, sendTe
 /** How the messages address the reader. */
 const VoiceChoice = ({ value, onChange }: { value: Reminders['voice']; onChange: (v: 'f' | 'm') => void }) => (
   <fieldset>
-    <legend>Messages talk to</legend>
+    <legend>I am a</legend>
     <div className="segments two">
-      <button type="button" aria-pressed={value === 'f'} onClick={() => onChange('f')}>A girl · <span lang="ar">قومي</span></button>
-      <button type="button" aria-pressed={value === 'm'} onClick={() => onChange('m')}>A boy · <span lang="ar">قوم</span></button>
+      <button type="button" aria-pressed={value === 'f'} onClick={() => onChange('f')}>Girl</button>
+      <button type="button" aria-pressed={value === 'm'} onClick={() => onChange('m')}>Boy</button>
     </div>
   </fieldset>
 )

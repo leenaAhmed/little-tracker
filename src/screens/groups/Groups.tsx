@@ -7,18 +7,18 @@ import { weekStart } from '../../domain/dates'
 import { standings, weekTotal } from '../../domain/groups'
 import type { Day } from '../../domain/types'
 import { CreateGroupSheet } from './CreateGroupSheet'
-import { Face } from './Face'
+import { Face } from '../../components/Face'
 import { GroupPage } from './GroupPage'
 import { JoinGroupSheet } from './JoinGroupSheet'
 
 interface Props {
   today: Day
-  openSettings: () => void
+  openSignIn: () => void
   /** For someone new, who has no tab bar yet: goes to their own first steps. */
   skipInvite?: () => void
 }
 
-export function Groups({ today, openSettings, skipInvite }: Props) {
+export function Groups({ today, openSignIn, skipInvite }: Props) {
   const { user } = useLittle()
   const { groups, failed } = useGroups()
   const [openId, setOpenId] = useState<string | null>(null)
@@ -38,7 +38,7 @@ export function Groups({ today, openSettings, skipInvite }: Props) {
         <div className="growing" aria-hidden="true"><i /><i /><i /></div>
         <h1>{inviteCode() ? "You're invited to a group" : 'Better together'}</h1>
         <p>{inviteCode() ? 'Sign in or create an account to join it.' : 'Share a few habits with friends or family and cheer each other on.'}</p>
-        <button className="primary" onClick={openSettings}>Sign in</button>
+        <button className="primary" onClick={openSignIn}>Sign in</button>
         {skipInvite && <button className="link center" onClick={skipInvite}>Start on my own</button>}
       </div>
     )

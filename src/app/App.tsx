@@ -8,7 +8,7 @@ import { HabitDetails } from '../screens/habit/HabitDetails'
 import { Habits } from '../screens/Habits'
 import { Highlights } from '../screens/Highlights'
 import { Month } from '../screens/Month'
-import { Settings } from '../screens/settings/Settings'
+import { Profile } from '../screens/profile/Profile'
 import { Today } from '../screens/today/Today'
 import { TabBar, type TabName } from './TabBar'
 import { useBadge } from './useBadge'
@@ -18,7 +18,7 @@ import { useToday } from './useToday'
 type View =
   | { at: 'today'; day?: Day }
   | { at: Exclude<TabName, 'today'> }
-  | { at: 'settings'; creating?: boolean }
+  | { at: 'profile'; signIn?: 'existing' | 'new' }
   | { at: 'habit'; id: string; from: 'today'; day?: Day }
   | { at: 'habit'; id: string; from: 'habits'; day?: undefined }
 
@@ -33,9 +33,9 @@ export function App() {
   // A habit deleted from its own page leaves nothing to show: fall back to where it was opened.
   const wanted = view.at === 'habit' && !habit ? view.from : view.at
   // Until there is a habit or a group, the other tabs are empty: no tab bar, only the first steps.
-  // Settings (to sign in) and a waiting invite have their own way back.
+  // The profile (to sign in) and a waiting invite have their own way back.
   const isNew = !data.habits.length && !groups?.length
-  const at = isNew && wanted !== 'settings' && !(wanted === 'groups' && inviteCode()) ? 'today' : wanted
+  const at = isNew && wanted !== 'profile' && !(wanted === 'groups' && inviteCode()) ? 'today' : wanted
   const day = ('day' in view && view.day) || today
   const tab = view.at === 'habit' ? view.from : view.at
 
@@ -44,7 +44,7 @@ export function App() {
   }, [at, tab])
 
   const openDay = (d: Day) => setView({ at: 'today', day: d === today ? undefined : d })
-  const openSettings = () => setView({ at: 'settings' })
+  const openSignIn = (signIn: 'existing' | 'new') => setView({ at: 'profile', signIn })
 
   return (
     <>
@@ -56,15 +56,15 @@ export function App() {
             day={day}
             openDay={openDay}
             openHabit={(id) => setView({ at: 'habit', id, from: 'today', day: day === today ? undefined : day })}
-            openSettings={openSettings}
-            openSignIn={(creating) => setView({ at: 'settings', creating })}
+            openProfile={() => setView({ at: 'profile' })}
+            openSignIn={openSignIn}
           />
         )}
         {at === 'month' && <Month today={today} openDay={openDay} />}
         {at === 'highlights' && <Highlights today={today} />}
-        {at === 'groups' && <Groups today={today} openSettings={openSettings} skipInvite={isNew ? () => setView({ at: 'today' }) : undefined} />}
+        {at === 'groups' && <Groups today={today} openSignIn={() => openSignIn('existing')} skipInvite={isNew ? () => setView({ at: 'today' }) : undefined} />}
         {at === 'habits' && <Habits today={today} openHabit={(id) => setView({ at: 'habit', id, from: 'habits' })} />}
-        {at === 'settings' && <Settings creating={view.at === 'settings' && view.creating} back={() => setView({ at: isNew && inviteCode() ? 'groups' : 'today' })} signedIn={() => inviteCode() && setView({ at: 'groups' })} />}
+        {at === 'profile' && <Profile today={today} signIn={view.at === 'profile' ? view.signIn : undefined} back={() => setView({ at: isNew && inviteCode() ? 'groups' : 'today' })} signedIn={() => inviteCode() && setView({ at: 'groups' })} />}
         {at === 'habit' && habit && view.at === 'habit' && (
           <HabitDetails
             habit={habit}

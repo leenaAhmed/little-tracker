@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ShareSheet } from './share/ShareSheet'
 import { HabitIcon } from '../components/HabitIcon'
 import { Icon } from '../components/Icon'
 import { percent, times } from '../components/format'
@@ -11,6 +12,7 @@ import type { Day } from '../domain/types'
 export function Month({ today, openDay }: { today: Day; openDay: (d: Day) => void }) {
   const { habits, logs } = useLittle().data
   const [month, setMonth] = useState(monthStart(today))
+  const [sharing, setSharing] = useState(false)
   const last = monthEnd(month)
   const days = Array.from({ length: daysBetween(month, last) + 1 }, (_, i) => addDays(month, i))
   const blanks = daysBetween(weekStart(month), month)
@@ -34,6 +36,9 @@ export function Month({ today, openDay }: { today: Day; openDay: (d: Day) => voi
         <strong>{percent(overall)}</strong>
         <p>{!habits.length ? 'Add a habit and your month fills in here' : overall === null ? 'Your score shows up once you finish a goal' : last >= today ? 'of your goals met so far' : 'of your goals met'}</p>
       </section>
+
+      {days.some((d) => logs[d]?.length) && <button className="soft" onClick={() => setSharing(true)}>Share this month</button>}
+      {sharing && <ShareSheet month={month} today={today} close={() => setSharing(false)} />}
 
       <section className="panel">
         <h2>Daily habits, day by day</h2>

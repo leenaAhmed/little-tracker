@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { percent } from '../../components/format'
 import type { Standing } from '../../domain/groups'
-import { Face } from './Face'
+import { Face } from '../../components/Face'
 
 /** Everyone's week in order, each with one button of the page's choosing. */
 export function Standings({ board, me, total, action }: { board: Standing[]; me: string; total: number; action: (s: Standing) => ReactNode }) {
