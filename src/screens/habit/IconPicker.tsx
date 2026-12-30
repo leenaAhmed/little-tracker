@@ -1,10 +1,10 @@
 import { ChevronDown } from 'lucide-react'
 import { useRef, useState } from 'react'
-import type { GroupId } from '../../domain/types'
+import type { CategoryId } from '../../domain/types'
 import { Glyph, ICONS } from '../../components/HabitIcon'
 
 /** The current icon as a button; tapping it opens the full set as a dropdown. */
-export function IconPicker({ value, group, onChange }: { value: string; group: GroupId; onChange: (name: string) => void }) {
+export function IconPicker({ value, category, onChange }: { value: string; category: CategoryId; onChange: (name: string) => void }) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
 
@@ -17,7 +17,7 @@ export function IconPicker({ value, group, onChange }: { value: string; group: G
     // Only listens for Escape on its way up from the buttons inside.
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
-      className={`icon-picker g-${group}`}
+      className={`icon-picker g-${category}`}
       onKeyDown={(e) => {
         // Closes the dropdown only, not the sheet around it.
         if (open && e.key === 'Escape') {

@@ -2,6 +2,7 @@ import {
   Bike, BookOpen, Brush, Camera, Code, Coffee, Droplets, Dumbbell, Flower2, Footprints, Heart, House, Languages, MessagesSquare,
   Moon, Music, Palette, Pencil, Phone, Plane, Scissors, Sprout, Sun, Target, Utensils, Wallet, type LucideIcon,
 } from 'lucide-react'
+import { categoryOf } from '../domain/categories'
 import type { Habit } from '../domain/types'
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -17,7 +18,7 @@ export const Glyph = ({ name }: { name: string }) => {
 }
 
 export const HabitIcon = ({ habit }: { habit: Habit }) => (
-  <span className={`tile g-${habit.group}`}>
+  <span className={`tile g-${categoryOf(habit)}`}>
     <Glyph name={habit.icon} />
   </span>
 )

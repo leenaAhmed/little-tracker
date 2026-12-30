@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { goalText } from '../../components/format'
 import { Glyph } from '../../components/HabitIcon'
+import { categoryOf } from '../../domain/categories'
 import { sharedGoal, type SharedHabit, type Standing } from '../../domain/groups'
 import { Face } from './Face'
 
@@ -17,7 +18,7 @@ export function SharedHabits({ habits, board, me, action }: Props) {
     <ul className="cards">
       {habits.map((h) => (
         <li key={h.id} className="shared-row">
-          <span className={`tile g-${h.category}`}><Glyph name={h.icon} /></span>
+          <span className={`tile g-${categoryOf({ id: h.key, group: h.category })}`}><Glyph name={h.icon} /></span>
           <span className="text"><b dir="auto">{h.name}</b><small>{goalText(sharedGoal(h))}</small></span>
           {action ? action(h) : <DoneBy people={board.filter((s) => s.doneToday.includes(h.id))} me={me} />}
         </li>

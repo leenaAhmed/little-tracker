@@ -6,7 +6,8 @@ import { Icon } from '../components/Icon'
 import { goalText } from '../components/format'
 import { useLittle } from '../data/store'
 import { currentGoal, isPaused } from '../domain/habits'
-import { GROUPS, type Day, type Habit } from '../domain/types'
+import { CATEGORIES, categoryOf } from '../domain/categories'
+import type { Day, Habit } from '../domain/types'
 
 interface Props {
   today: Day
@@ -21,7 +22,7 @@ export function Habits({ today, openHabit }: Props) {
 
   const row = (h: Habit) => (
     <li key={h.id}>
-      <button className={`habit g-${h.group}`} onClick={() => openHabit(h.id)}>
+      <button className={`habit g-${categoryOf(h)}`} onClick={() => openHabit(h.id)}>
         <HabitIcon habit={h} />
         <span className="text">
           <b dir="auto">{h.name}</b>
@@ -38,11 +39,11 @@ export function Habits({ today, openHabit }: Props) {
         <h1>Habits</h1>
         <button className="primary" onClick={() => setAdding(true)}><Icon name="plus" /> Add habit</button>
       </header>
-      {GROUPS.map((g) => {
-        const list = habits.filter((h) => h.group === g.id && !isPaused(h))
+      {CATEGORIES.map((c) => {
+        const list = habits.filter((h) => categoryOf(h) === c.id && !isPaused(h))
         return list.length > 0 && (
-          <section key={g.id}>
-            <h2>{g.name}</h2>
+          <section key={c.id}>
+            <h2>{c.name}</h2>
             <ul className="cards">{list.map(row)}</ul>
           </section>
         )

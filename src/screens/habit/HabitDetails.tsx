@@ -9,7 +9,8 @@ import { useLittle } from '../../data/store'
 import { addDays, format } from '../../domain/dates'
 import { currentGoal, isPaused } from '../../domain/habits'
 import { isDone, monthScore, ratio, spanAt, streak } from '../../domain/progress'
-import { GROUPS, type Day, type Habit } from '../../domain/types'
+import { CATEGORIES, categoryOf } from '../../domain/categories'
+import type { Day, Habit } from '../../domain/types'
 
 interface Props {
   habit: Habit
@@ -40,11 +41,11 @@ export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
         <button className="link" onClick={() => setEditing(true)}>Edit</button>
       </header>
 
-      <section className={`identity g-${habit.group}`}>
+      <section className={`identity g-${categoryOf(habit)}`}>
         <HabitIcon habit={habit} />
         <h1 dir="auto">{habit.name}</h1>
         <p>
-          <span className="tag">{GROUPS.find((g) => g.id === habit.group)!.name}</span>
+          <span className="tag">{CATEGORIES.find((c) => c.id === categoryOf(habit))!.name}</span>
           {paused ? <span className="tag plain">Paused</span> : done && <span className="tag done">Done {when}</span>}
         </p>
       </section>

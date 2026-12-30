@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HabitIcon } from '../components/HabitIcon'
 import { percent, times } from '../components/format'
 import { useLittle } from '../data/store'
+import { categoryOf } from '../domain/categories'
 import { format } from '../domain/dates'
 import { highlights, type HabitTotal } from '../domain/progress'
 import type { Day } from '../domain/types'
@@ -70,7 +71,7 @@ export function Highlights({ today }: { today: Day }) {
           <h2>What you did</h2>
           <ul className="totals">
             {ranked.map((t) => (
-              <li key={t.habit.id} className={`g-${t.habit.group}`}>
+              <li key={t.habit.id} className={`g-${categoryOf(t.habit)}`}>
                 <HabitIcon habit={t.habit} />
                 <span dir="auto">{t.habit.name}</span>
                 <b>{times(t.times)}</b>
@@ -84,7 +85,7 @@ export function Highlights({ today }: { today: Day }) {
 }
 
 const Fact = ({ title, item, note }: { title: string; item: HabitTotal; note: string }) => (
-  <div className={`fact g-${item.habit.group}`}>
+  <div className={`fact g-${categoryOf(item.habit)}`}>
     <h2>{title}</h2>
     <b dir="auto">{item.habit.name}</b>
     <small>{note}</small>

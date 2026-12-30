@@ -1,5 +1,7 @@
 export type Period = 'day' | 'week' | 'month'
+/** What the server knows; see categories.ts. */
 export type GroupId = 'quran' | 'learning' | 'care' | 'out'
+export type CategoryId = 'faith' | 'learning' | 'health' | 'care' | 'people' | 'life'
 
 /** Calendar day as YYYY-MM-DD in the user's local time. */
 export type Day = string
@@ -23,6 +25,8 @@ export interface Habit {
   /** A name from the ICONS list. */
   icon: string
   group: GroupId
+  /** Read it with categoryOf: older habits have only a group. */
+  category?: CategoryId
   spans: Span[]
   /** Reminder time as HH:MM, on days it still needs doing. */
   remindAt?: string
@@ -36,10 +40,3 @@ export interface AppData {
   /** Notes by day, then habit id. */
   notes?: Record<Day, Record<string, string>>
 }
-
-export const GROUPS: { id: GroupId; name: string }[] = [
-  { id: 'quran', name: 'Quran' },
-  { id: 'learning', name: 'Learning' },
-  { id: 'care', name: 'Self-care' },
-  { id: 'out', name: 'Going out' },
-]

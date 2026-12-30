@@ -1,5 +1,6 @@
 import { addDays } from './dates.ts'
-import type { Day, GroupId, Habit, Span } from './types.ts'
+import { inCategory } from './categories.ts'
+import type { CategoryId, Day, Habit, Span } from './types.ts'
 
 export type Goal = Pick<Span, 'period' | 'target' | 'minutes'>
 
@@ -36,28 +37,28 @@ export function resume(h: Habit, today: Day): Habit {
   return { ...h, spans: openSpan(h.spans.filter((s) => s.to! < today), currentGoal(h), today) }
 }
 
-const starter: [string, string, string, GroupId, Goal][] = [
-  ['quran-read', 'Read Quran', 'book', 'quran', { period: 'day', target: 1 }],
-  ['quran-memorize', 'Memorize Quran', 'moon', 'quran', { period: 'day', target: 1, minutes: 30 }],
+const starter: [string, string, string, CategoryId, Goal][] = [
+  ['quran-read', 'Read Quran', 'book', 'faith', { period: 'day', target: 1 }],
+  ['quran-memorize', 'Memorize Quran', 'moon', 'faith', { period: 'day', target: 1, minutes: 30 }],
   ['spanish', 'Study Spanish', 'languages', 'learning', { period: 'day', target: 1, minutes: 15 }],
   ['skin', 'Skin routine', 'flower', 'care', { period: 'day', target: 1 }],
   ['english', 'Practice English', 'chat', 'learning', { period: 'week', target: 4, minutes: 30 }],
   ['career', 'Career path study', 'target', 'learning', { period: 'week', target: 4 }],
-  ['gym', 'Gym', 'dumbbell', 'care', { period: 'week', target: 3 }],
+  ['gym', 'Gym', 'dumbbell', 'health', { period: 'week', target: 3 }],
   ['hair', 'Hair routine', 'scissors', 'care', { period: 'week', target: 2 }],
-  ['outing', 'Go out', 'coffee', 'out', { period: 'month', target: 1 }],
-  ['mama', 'Out with Mama', 'heart', 'out', { period: 'month', target: 2 }],
+  ['outing', 'Go out', 'coffee', 'people', { period: 'month', target: 1 }],
+  ['mama', 'Out with Mama', 'heart', 'people', { period: 'month', target: 2 }],
 ]
 
 const more: typeof starter = [
   ['read', 'Read a book', 'book', 'learning', { period: 'day', target: 1, minutes: 15 }],
-  ['water', 'Drink enough water', 'water', 'care', { period: 'day', target: 1 }],
-  ['walk', 'Go for a walk', 'walk', 'care', { period: 'week', target: 3, minutes: 30 }],
-  ['family', 'Call family', 'phone', 'out', { period: 'week', target: 1 }],
+  ['water', 'Drink enough water', 'water', 'health', { period: 'day', target: 1 }],
+  ['walk', 'Go for a walk', 'walk', 'health', { period: 'week', target: 3, minutes: 30 }],
+  ['family', 'Call family', 'phone', 'people', { period: 'week', target: 1 }],
 ]
 
 const build = (list: typeof starter, from: Day): Habit[] =>
-  list.map(([id, name, icon, group, goal]) => ({ id, name, icon, group, spans: [{ ...goal, from }] }))
+  list.map(([id, name, icon, category, goal]) => ({ id, name, icon, ...inCategory(category), spans: [{ ...goal, from }] }))
 
 /** Suggestions for someone setting up. Nobody gets these unless they pick them. */
 export const habitIdeas = (from: Day) => build([...starter, ...more], from)

@@ -1,5 +1,6 @@
 import { setNote } from '../../data/actions'
 import { useLittle } from '../../data/store'
+import { isQuran } from '../../domain/categories'
 import { format } from '../../domain/dates'
 import type { Day, Habit } from '../../domain/types'
 
@@ -18,7 +19,7 @@ export function DayNote({ habit, today, day }: { habit: Habit; today: Day; day: 
           dir="auto"
           defaultValue={saved}
           maxLength={120}
-          placeholder={habit.group === 'quran' ? 'Al-Mulk, ayah 1 to 10' : 'Where did you stop?'}
+          placeholder={isQuran(habit) ? 'Al-Mulk, ayah 1 to 10' : 'Where did you stop?'}
           enterKeyHint="done"
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
           onBlur={(e) => e.target.value.trim() !== saved && setNote(habit.id, day, e.target.value.trim())}

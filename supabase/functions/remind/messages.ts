@@ -1,4 +1,5 @@
-import type { GroupId, Habit } from '../../../src/domain/types.ts'
+import { categoryOf, isQuran } from '../../../src/domain/categories.ts'
+import type { CategoryId, Habit } from '../../../src/domain/types.ts'
 
 export interface Message {
   title: string
@@ -36,20 +37,33 @@ const LEARNING: Template[] = [
   (n, t) => ({ title: 'مش هتذاكري شوية بقى؟ 📚', body: `${n} بيسأل عليكي. ${t} وتخلصي.` }),
 ]
 
-const BY_GROUP: Record<GroupId, Template[]> = {
+// Quran and the rest of faith: warm, never sarcastic.
+const QURAN: Template[] = [
+  (n, t) => ({ title: 'سيبي الموبايل شوية 🌙', body: `${n} النهارده لسه. ${t}، وهتفرق في يومك.` }),
+  (n) => ({ title: 'وقت هادي ليكي 🤍', body: `اقفلي السكرول وافتحي المصحف. ${n} مستنيكي.` }),
+  (n, t) => ({ title: 'ولو صفحة واحدة 📖', body: `${n}: ${t}. القليل الدايم أحسن.` }),
+]
+
+const BY_CATEGORY: Record<CategoryId, Template[]> = {
   learning: LEARNING,
-  // Warm, never sarcastic.
-  quran: [
-    (n, t) => ({ title: 'سيبي الموبايل شوية 🌙', body: `${n} النهارده لسه. ${t}، وهتفرق في يومك.` }),
-    (n) => ({ title: 'وقت هادي ليكي 🤍', body: `اقفلي السكرول وافتحي المصحف. ${n} مستنيكي.` }),
-    (n, t) => ({ title: 'ولو صفحة واحدة 📖', body: `${n}: ${t}. القليل الدايم أحسن.` }),
+  faith: [
+    (n) => ({ title: 'سيبي الموبايل شوية 🌙', body: `${n} لسه النهارده. هتفرق في يومك.` }),
+    (n) => ({ title: 'دقايق ليكي ولربنا 🤍', body: `اقفلي السكرول. ${n} دلوقتي.` }),
+  ],
+  health: [
+    (n, t) => ({ title: 'جسمك بيسأل عليكي 💚', body: `${n} لسه. ${t}، والموبايل يستنى.` }),
+    (n) => ({ title: 'قومي من على الكنبة 🛋️', body: `${n} مستنيكي. هتحسي بالفرق.` }),
+  ],
+  life: [
+    (n, t) => ({ title: 'خلصيها وارتاحي منها ✅', body: `${n}: ${t}. وبعدها اسكرولي براحتك.` }),
+    (n) => ({ title: 'مش هتخلص لوحدها 🙃', body: `${n} لسه مستنيكي. يلا بينا.` }),
   ],
   care: [
     (n, t) => ({ title: 'قومي دلعي نفسك 💆‍♀️', body: `${n} لسه. ${t}، والموبايل يستنى.` }),
     (n) => ({ title: 'الكنبة مش هتزعل لو قمتي 🛋️', body: `${n} مستنيكي. يلا بينا.` }),
     (n) => ({ title: 'إنتي أهم من التايم لاين ✨', body: `اقفلي الموبايل. ${n} دلوقتي.` }),
   ],
-  out: [
+  people: [
     (n) => ({ title: 'الشهر بيجري 🏃‍♀️', body: `${n} لسه ماحصلتش. كلميهم وحددي يوم دلوقتي.` }),
     (n) => ({ title: 'اخرجي من الشاشة شوية ☕', body: `${n} لسه على الليستة. اختاري يوم.` }),
   ],
@@ -66,7 +80,7 @@ const BY_HABIT: Record<string, Template[]> = {
 const pick = <T>(list: T[], turn: number) => list[turn % list.length]
 
 export const habitMessage = (h: Habit, minutes: number | undefined, turn: number): Message =>
-  pick(BY_HABIT[h.id] ?? BY_GROUP[h.group], turn)(label(h), minutesText(minutes))
+  pick(BY_HABIT[h.id] ?? (isQuran(h) ? QURAN : BY_CATEGORY[categoryOf(h)]), turn)(label(h), minutesText(minutes))
 
 const steps = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
 

@@ -5,7 +5,7 @@
   --soft: #66716c;
   --line: #e8e4db;
   --track: #e6e2d8;
-  /* One green carries all progress. Group colours only tint icon tiles and tags. */
+  /* One green carries all progress. Category colours only tint icon tiles and tags. */
   --green: #2b6b5c;
   --mid: #4f9482;
   --mint: #e5f0ec;
@@ -19,10 +19,12 @@
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
-.g-quran { --tint: #e5f0ec; --deep: #2b6b5c; }
+.g-faith { --tint: #e5f0ec; --deep: #2b6b5c; }
 .g-learning { --tint: #e7edf5; --deep: #44658f; }
 .g-care { --tint: #eeeaf4; --deep: #6b5a92; }
-.g-out { --tint: #f5eedf; --deep: #80652c; }
+.g-health { --tint: #f6e8e4; --deep: #95503f; }
+.g-people { --tint: #f5eedf; --deep: #80652c; }
+.g-life { --tint: #e9ebea; --deep: #55605f; }
 
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }

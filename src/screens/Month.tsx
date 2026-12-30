@@ -5,7 +5,8 @@ import { percent, times } from '../components/format'
 import { useLittle } from '../data/store'
 import { addDays, addMonths, daysBetween, format, monthEnd, monthStart, weekStart } from '../domain/dates'
 import { countDone, dayRatio, monthScore, overallRatio, ratio } from '../domain/progress'
-import { GROUPS, type Day } from '../domain/types'
+import { CATEGORIES, categoryOf } from '../domain/categories'
+import type { Day } from '../domain/types'
 
 export function Month({ today, openDay }: { today: Day; openDay: (d: Day) => void }) {
   const { habits, logs } = useLittle().data
@@ -59,12 +60,12 @@ export function Month({ today, openDay }: { today: Day; openDay: (d: Day) => voi
         <p className="hint">Tap a day to see it or fix it.</p>
       </section>
 
-      {GROUPS.map((g) => {
-        const list = shown.filter((h) => h.group === g.id)
+      {CATEGORIES.map((c) => {
+        const list = shown.filter((h) => categoryOf(h) === c.id)
         if (!list.length) return null
         return (
-          <section key={g.id} className={`panel g-${g.id}`}>
-            <h2>{g.name}</h2>
+          <section key={c.id} className={`panel g-${c.id}`}>
+            <h2>{c.name}</h2>
             <ul className="bars">
               {list.map((h) => {
                 const r = ratio(monthScore(h, logs, month, today))

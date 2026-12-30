@@ -6,7 +6,8 @@ import { Stepper } from '../../components/Stepper'
 import { TimeRow } from '../../components/TimeRow'
 import { saveHabit } from '../../data/actions'
 import { changeGoal, currentGoal, isPaused, type Goal } from '../../domain/habits'
-import { GROUPS, type Day, type GroupId, type Habit, type Period } from '../../domain/types'
+import { CATEGORIES, categoryOf, inCategory } from '../../domain/categories'
+import type { CategoryId, Day, Habit, Period } from '../../domain/types'
 
 interface Props {
   /** Left out for a new habit. */
@@ -25,7 +26,7 @@ export function HabitSheet({ habit, today, close }: Props) {
   const goal: Goal = habit ? currentGoal(habit) : { period: 'day', target: 1 }
   const [name, setName] = useState(habit?.name ?? '')
   const [icon, setIcon] = useState(habit?.icon ?? 'sprout')
-  const [group, setGroup] = useState<GroupId>(habit?.group ?? 'learning')
+  const [category, setCategory] = useState<CategoryId>(habit ? categoryOf(habit) : 'learning')
   const [period, setPeriod] = useState(goal.period)
   const [target, setTarget] = useState(goal.target)
   const [minutes, setMinutes] = useState(goal.minutes ?? 0)
@@ -35,7 +36,7 @@ export function HabitSheet({ habit, today, close }: Props) {
 
   const submit = () => {
     const next: Goal = { period, target, minutes: minutes || undefined }
-    const details = { name: name.trim(), icon, group, remindAt: remindAt ?? undefined }
+    const details = { name: name.trim(), icon, ...inCategory(category), remindAt: remindAt ?? undefined }
     saveHabit(
       habit
         ? { ...(paused ? habit : changeGoal(habit, next, today)), ...details }
@@ -47,15 +48,15 @@ export function HabitSheet({ habit, today, close }: Props) {
   return (
     <Sheet title={habit ? 'Edit habit' : 'New habit'} action="Save" disabled={!name.trim()} submit={submit} close={close}>
       <div className="name-row">
-        <IconPicker value={icon} group={group} onChange={setIcon} />
+        <IconPicker value={icon} category={category} onChange={setIcon} />
         <label>Name<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={60} required /></label>
       </div>
 
       <fieldset>
-        <legend>Group</legend>
+        <legend>Category</legend>
         <div className="chips">
-          {GROUPS.map((g) => (
-            <button key={g.id} type="button" className={`g-${g.id}`} aria-pressed={group === g.id} onClick={() => setGroup(g.id)}>{g.name}</button>
+          {CATEGORIES.map((c) => (
+            <button key={c.id} type="button" className={`g-${c.id}`} aria-pressed={category === c.id} onClick={() => setCategory(c.id)}>{c.name}</button>
           ))}
         </div>
       </fieldset>
