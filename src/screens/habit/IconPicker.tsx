@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { useRef, useState } from 'react'
-import type { GroupId } from '../domain/types'
-import { Glyph, ICONS } from './HabitIcon'
+import type { GroupId } from '../../domain/types'
+import { Glyph, ICONS } from '../../components/HabitIcon'
 
 /** The current icon as a button; tapping it opens the full set as a dropdown. */
 export function IconPicker({ value, group, onChange }: { value: string; group: GroupId; onChange: (name: string) => void }) {
@@ -14,6 +14,8 @@ export function IconPicker({ value, group, onChange }: { value: string; group: G
   }
 
   return (
+    // Only listens for Escape on its way up from the buttons inside.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className={`icon-picker g-${group}`}
       onKeyDown={(e) => {
@@ -31,7 +33,7 @@ export function IconPicker({ value, group, onChange }: { value: string; group: G
       </button>
       {open && (
         <>
-          <div className="catcher" onClick={close} />
+          <button type="button" className="catcher" tabIndex={-1} aria-label="Close icons" onClick={close} />
           <div className="icons" role="group" aria-label="Choose an icon">
             {Object.keys(ICONS).map((name) => (
               <button key={name} type="button" aria-label={name} aria-pressed={value === name} onClick={() => { onChange(name); close() }}>

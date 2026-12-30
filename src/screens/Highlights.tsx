@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { HabitIcon } from '../components/HabitIcon'
 import { percent, times } from '../components/format'
+import { useLittle } from '../data/store'
 import { format } from '../domain/dates'
 import { highlights, type HabitTotal } from '../domain/progress'
-import type { AppData, Day } from '../domain/types'
+import type { Day } from '../domain/types'
 
 const monthName = (d: Day) => format(d, { month: 'long' })
 
-export function Highlights({ data, today }: { data: AppData; today: Day }) {
+export function Highlights({ today }: { today: Day }) {
+  const { data } = useLittle()
   const h = highlights(data, today)
   const [picked, setPicked] = useState(h.months.length - 1)
   const hours = h.minutes / 60

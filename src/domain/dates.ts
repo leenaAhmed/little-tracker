@@ -5,7 +5,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 export const toDay = (d: Date): Day => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 /** Noon, so daylight-saving changes never move the date. */
-export const toDate = (day: Day): Date => {
+const toDate = (day: Day): Date => {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d, 12)
 }

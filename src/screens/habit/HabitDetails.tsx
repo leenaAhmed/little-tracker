@@ -1,17 +1,18 @@
 import { useState } from 'react'
-import { HabitIcon } from '../components/HabitIcon'
-import { HabitSheet } from '../components/HabitSheet'
-import { Icon } from '../components/Icon'
-import { frequencyText, percent } from '../components/format'
-import { deleteHabit, saveHabit, setNote, toggle } from '../data/little'
-import { addDays, format } from '../domain/dates'
-import { currentGoal, isPaused } from '../domain/habits'
-import { isDone, monthScore, ratio, spanAt, streak } from '../domain/progress'
-import { GROUPS, type AppData, type Day, type Habit } from '../domain/types'
+import { HabitIcon } from '../../components/HabitIcon'
+import { DayNote } from './DayNote'
+import { HabitSheet } from './HabitSheet'
+import { Icon } from '../../components/Icon'
+import { frequencyText, percent } from '../../components/format'
+import { toggle } from '../../data/actions'
+import { useLittle } from '../../data/store'
+import { addDays, format } from '../../domain/dates'
+import { currentGoal, isPaused } from '../../domain/habits'
+import { isDone, monthScore, ratio, spanAt, streak } from '../../domain/progress'
+import { GROUPS, type Day, type Habit } from '../../domain/types'
 
 interface Props {
   habit: Habit
-  data: AppData
   today: Day
   day: Day
   backLabel: string
@@ -20,8 +21,8 @@ interface Props {
 
 const UNIT = { day: 'day', week: 'week', month: 'month' }
 
-export function HabitDetails({ habit, data, today, day, backLabel, back }: Props) {
-  const { logs, notes } = data
+export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
+  const { logs } = useLittle().data
   const [editing, setEditing] = useState(false)
   const goal = currentGoal(habit)
   const paused = isPaused(habit)
@@ -31,8 +32,6 @@ export function HabitDetails({ habit, data, today, day, backLabel, back }: Props
   const run = streak(habit, logs, today)
   const score = monthScore(habit, logs, day, today)
   const week = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
-  const saved = notes?.[day]?.[habit.id] ?? ''
-  const lastDay = Object.keys(notes ?? {}).filter((d) => d < day && notes![d][habit.id]).sort().pop()
 
   return (
     <>
@@ -85,31 +84,8 @@ export function HabitDetails({ habit, data, today, day, backLabel, back }: Props
         </div>
       </section>
 
-      {active && (
-        <section>
-          <label className="note">
-            <span>Note for {day === today ? 'today' : format(day, { day: 'numeric', month: 'long' })}</span>
-            <input
-              key={`${day}:${saved}`}
-              dir="auto"
-              defaultValue={saved}
-              maxLength={120}
-              placeholder={habit.group === 'quran' ? 'Al-Mulk, ayah 1 to 10' : 'Where did you stop?'}
-              enterKeyHint="done"
-              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-              onBlur={(e) => e.target.value.trim() !== saved && setNote(habit.id, day, e.target.value.trim())}
-            />
-          </label>
-          {lastDay && (
-            <p className="last-note">
-              <small>Last note, {format(lastDay, { day: 'numeric', month: 'short' })}</small>
-              <span dir="auto">{notes![lastDay][habit.id]}</span>
-            </p>
-          )}
-        </section>
-      )}
-
-      {editing && <HabitSheet habit={habit} today={today} save={saveHabit} remove={deleteHabit} close={() => setEditing(false)} />}
+      {active && <DayNote habit={habit} today={today} day={day} />}
+      {editing && <HabitSheet habit={habit} today={today} close={() => setEditing(false)} />}
     </>
   )
 }

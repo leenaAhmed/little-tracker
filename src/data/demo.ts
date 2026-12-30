@@ -43,7 +43,7 @@ export function demoGroups(today: Day): Group[] {
     habits.flatMap((h, i) =>
       Array.from({ length: 14 }, (_, d) => ({ member: m.id, habit: h.id, day: addDays(week, d - 7), on: pattern[m.id][i][d % 7] === '1' }))
         .filter((d) => d.on && d.day <= today)
-        .map(({ on: _, ...d }) => d),
+        .map(({ member, habit, day }) => ({ member, habit, day })),
     ),
   )
   return [{ id: 'demo', name: 'Sisters & friends', code: 'SAMPLE22', owner: 'me', members, habits, done }]

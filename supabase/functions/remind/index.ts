@@ -46,7 +46,7 @@ const allowed = (endpoint: string) => {
   return protocol === 'https:' && PUSH_HOSTS.some((h) => (h.startsWith('.') ? hostname.endsWith(h) : hostname === h))
 }
 
-async function send(subs: Subscription[], message: Message, tag: string): Promise<number> {
+async function send(subs: Subscription[], message: Message & { badge?: number }, tag: string): Promise<number> {
   const keys = await vapid()
   let sent = 0
   for (const s of subs) {

@@ -79,6 +79,23 @@ export function streak(habit: Habit, logs: Logs, today: Day): number {
   return run
 }
 
+/** Not done today, and its goal for the day, week or month isn't met yet. */
+export function isOpen(habit: Habit, logs: Logs, today: Day): boolean {
+  const span = spanAt(habit, today)
+  if (!span || isDone(logs, habit.id, today)) return false
+  const { from, to } = periodOf(today, span.period)
+  return countDone(logs, habit.id, from, to) < span.target
+}
+
+/** Open daily habits, plus weekly and monthly ones that can't afford to skip today. */
+export const needsToday = (habits: Habit[], logs: Logs, today: Day): Habit[] =>
+  habits.filter((h) => {
+    if (!isOpen(h, logs, today)) return false
+    const { period, target } = spanAt(h, today)!
+    const { from, to } = periodOf(today, period)
+    return target - countDone(logs, h.id, from, to) >= daysBetween(today, to) + 1
+  })
+
 /** Average across habits, so a daily habit doesn't outweigh a monthly one. */
 export function overallRatio(habits: Habit[], logs: Logs, month: Day, today: Day): number | null {
   const all = habits.map((h) => ratio(monthScore(h, logs, month, today))).filter((r) => r !== null)

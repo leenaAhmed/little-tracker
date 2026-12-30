@@ -1,11 +1,13 @@
-import { useSyncExternalStore } from 'react'
 import { addDays, toDay, weekStart } from '../domain/dates.ts'
 import { findMatch, sharedGoal, type Group } from '../domain/groups.ts'
 import { currentGoal } from '../domain/habits.ts'
 import type { Habit } from '../domain/types.ts'
 import { cloud } from './cloud.ts'
 import { demoGroups } from './demo.ts'
-import { getState, isDemo, saveHabit, subscribe as onLittle, sync } from './little.ts'
+import { createStore } from './createStore.ts'
+import { saveHabit } from './actions.ts'
+import { getState, isDemo, subscribe } from './store.ts'
+import { sync } from './sync.ts'
 
 interface State {
   /** null until loaded. */
@@ -14,17 +16,11 @@ interface State {
 }
 
 const now = () => toDay(new Date())
-let state: State = { groups: isDemo ? demoGroups(now()) : null, failed: false }
-const listeners = new Set<() => void>()
-const set = (next: State) => {
-  state = next
-  listeners.forEach((fn) => fn())
-}
-const subscribe = (fn: () => void) => {
-  listeners.add(fn)
-  return () => listeners.delete(fn)
-}
-export const useGroups = () => useSyncExternalStore(subscribe, () => state)
+const store = createStore<State>({ groups: isDemo ? demoGroups(now()) : null, failed: false })
+export const useGroups = store.use
+
+/** My habits that count for a group. */
+export const useSharedIds = () => new Set(store.use().groups?.flatMap((g) => g.habits.map((h) => h.mine ?? '')))
 
 async function rpc<T>(name: string, args: object): Promise<T> {
   const { data, error } = await cloud.rpc(name, args)
@@ -61,10 +57,10 @@ export async function loadGroups() {
       await sync()
       groups = await rpc<Group[]>('my_groups', { p_from: from })
     }
-    if (getState().user?.id === user.id) set({ groups, failed: false })
+    if (getState().user?.id === user.id) store.set({ groups, failed: false })
   } catch (e) {
     console.warn('Groups did not load', e)
-    set({ ...state, failed: true })
+    store.set({ ...store.get(), failed: true })
   }
 }
 
@@ -105,23 +101,15 @@ export async function leaveGroup(group: string, user?: string) {
   await loadGroups()
 }
 
-const INVITE = 'little:invite'
-const fromLink = new URLSearchParams(location.search).get('join')
-if (fromLink) {
-  localStorage.setItem(INVITE, fromLink)
-  history.replaceState(null, '', location.pathname)
-}
-/** A group code from an invite link, kept until used, as signing in comes first. */
-export const inviteCode = () => localStorage.getItem(INVITE)
-export const clearInvite = () => localStorage.removeItem(INVITE)
-
-if (!isDemo) {
-  let user: string | null = null
-  onLittle(() => {
+/** Loads groups at sign-in, so habits shared since last time appear in Today. */
+export function startGroups() {
+  if (isDemo) return
+  let current: string | null = null
+  subscribe(() => {
     const id = getState().user?.id ?? null
-    if (id === user) return
-    user = id
-    set({ groups: null, failed: false })
-    setTimeout(loadGroups)
+    if (id === current) return
+    current = id
+    store.set({ groups: null, failed: false })
+    if (id) setTimeout(loadGroups)
   })
 }

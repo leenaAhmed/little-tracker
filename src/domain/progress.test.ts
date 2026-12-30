@@ -90,7 +90,7 @@ describe('changing a habit', () => {
   })
   it('undoes a pause made the same day', () => {
     const h = habit('week', 3)
-    expect(resume(pause(h, '2026-05-05'), '2026-05-05').spans).toEqual([{ ...h.spans[0], minutes: undefined, to: undefined }].map(({ to: _, ...s }) => s))
+    expect(resume(pause(h, '2026-05-05'), '2026-05-05').spans).toEqual(h.spans)
     const fresh = habit('day', 1, '2026-05-05')
     expect(resume(pause(fresh, '2026-05-05'), '2026-05-05').spans[0].to).toBeUndefined()
   })

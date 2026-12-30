@@ -1,0 +1,39 @@
+/* Habit sheet */
+dialog { text-align: start; border: 0; padding: 0; color: inherit; background: var(--bg); width: 100%; max-width: 30rem; max-height: 92dvh; margin: auto auto 0; border-radius: 1.75rem 1.75rem 0 0; overscroll-behavior: contain; }
+dialog[open] { animation: rise 0.25s ease-out; }
+dialog::backdrop { background: rgb(38 51 47 / 0.35); }
+@keyframes rise { from { transform: translateY(30%); } }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.375rem; }
+dialog form { padding: 0 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem); }
+form header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: 0.75rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+form header .link:last-child { justify-self: end; }
+form label, legend, .stepper > span { font-weight: 750; font-size: 0.9375rem; }
+legend { padding: 0; margin-bottom: 0.5rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+input { display: block; width: 100%; margin-top: 0.5rem; height: 3.125rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--card); padding: 0 0.875rem; font-size: 1.0625rem; font-weight: 600; }
+input::placeholder { color: var(--soft); }
+.name-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; }
+.icon-picker .label { display: block; font-weight: 750; font-size: 0.9375rem; }
+.icon-button { margin-top: 0.5rem; height: 3.125rem; padding: 0 0.625rem 0 0.75rem; display: flex; align-items: center; gap: 0.25rem; border-radius: 1rem; background: var(--tint); color: var(--deep); }
+.icon-button svg, .icons svg { width: 1.375rem; height: 1.375rem; }
+.icon-button .chevron { width: 1rem; height: 1rem; transition: transform 0.15s; }
+.icon-button[aria-expanded='true'] .chevron { transform: rotate(180deg); }
+.catcher { position: fixed; inset: 0; z-index: 2; }
+.icons { position: absolute; z-index: 3; top: calc(100% + 0.5rem); inset-inline: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.25rem; padding: 0.625rem; border-radius: 1.25rem; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgb(38 51 47 / 0.16); }
+.icons button { height: 2.75rem; border-radius: 0.75rem; display: grid; place-items: center; color: var(--soft); }
+.icons [aria-pressed='true'] { background: var(--tint); color: var(--deep); box-shadow: inset 0 0 0 2px var(--mid); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chips button { min-height: 2.75rem; padding: 0 1rem; border-radius: 2rem; background: var(--tint); font-weight: 700; }
+.chips [aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--mid); font-weight: 850; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); background: #efebe2; border-radius: 1rem; padding: 0.25rem; }
+.segments button { min-height: 2.75rem; border-radius: 0.8125rem; font-weight: 700; }
+.segments [aria-pressed='true'] { background: var(--card); font-weight: 850; }
+.stepper { display: flex; align-items: center; gap: 0.5rem; }
+.stepper > span { flex: 1; }
+.stepper output { min-width: 3.75rem; text-align: center; font-weight: 800; }
+.more { display: grid; gap: 0.5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.more button { min-height: 2.75rem; border-radius: 1rem; background: var(--card); font-weight: 750; }
+.more .danger { color: var(--red); }
+.confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.confirm p { grid-column: 1 / -1; font-weight: 700; }
+.confirm .danger { background: var(--red); color: #fff; }

@@ -17,6 +17,8 @@ export function Sheet({ title, action, disabled, submit, close, children }: Prop
   }, [])
 
   return (
+    // Tapping outside is a shortcut: Escape and Cancel do the same.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <dialog ref={dialog} onClose={close} onClick={(e) => e.target === dialog.current && close()} aria-labelledby="sheet-title">
       <form onSubmit={(e) => { e.preventDefault(); submit() }}>
         <header>

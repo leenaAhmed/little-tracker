@@ -1,21 +1,20 @@
 import { useState } from 'react'
-import { IdeasSheet } from '../components/IdeasSheet'
+import { IdeasSheet } from './habit/IdeasSheet'
 import { HabitIcon } from '../components/HabitIcon'
-import { HabitSheet } from '../components/HabitSheet'
+import { HabitSheet } from './habit/HabitSheet'
 import { Icon } from '../components/Icon'
 import { goalText } from '../components/format'
+import { useLittle } from '../data/store'
 import { currentGoal, isPaused } from '../domain/habits'
 import { GROUPS, type Day, type Habit } from '../domain/types'
 
 interface Props {
-  habits: Habit[]
   today: Day
-  save: (h: Habit) => void
-  remove: (id: string) => void
   openHabit: (id: string) => void
 }
 
-export function Habits({ habits, today, save, remove, openHabit }: Props) {
+export function Habits({ today, openHabit }: Props) {
+  const { habits } = useLittle().data
   const [adding, setAdding] = useState(false)
   const [ideas, setIdeas] = useState(false)
   const paused = habits.filter(isPaused)
@@ -58,7 +57,7 @@ export function Habits({ habits, today, save, remove, openHabit }: Props) {
       <button className="soft" onClick={() => setIdeas(true)}>Browse ideas</button>
       {ideas && <IdeasSheet today={today} close={() => setIdeas(false)} />}
       {adding && (
-        <HabitSheet habit={null} today={today} save={save} remove={remove} close={() => setAdding(false)} />
+        <HabitSheet today={today} close={() => setAdding(false)} />
       )}
     </>
   )

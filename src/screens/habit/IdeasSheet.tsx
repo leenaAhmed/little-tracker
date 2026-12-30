@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { addHabits } from '../data/little'
-import { useLittle } from '../data/useLittle'
-import { habitIdeas } from '../domain/habits'
-import type { Day } from '../domain/types'
-import { HabitChecklist } from './HabitChecklist'
-import { Sheet } from './Sheet'
+import { addHabits } from '../../data/actions'
+import { useLittle } from '../../data/store'
+import { habitIdeas } from '../../domain/habits'
+import type { Day } from '../../domain/types'
+import { HabitChecklist } from '../../components/HabitChecklist'
+import { Sheet } from '../../components/Sheet'
 
 export function IdeasSheet({ today, close }: { today: Day; close: () => void }) {
   const { data } = useLittle()

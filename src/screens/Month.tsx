@@ -2,12 +2,13 @@ import { useState } from 'react'
 import { HabitIcon } from '../components/HabitIcon'
 import { Icon } from '../components/Icon'
 import { percent, times } from '../components/format'
+import { useLittle } from '../data/store'
 import { addDays, addMonths, daysBetween, format, monthEnd, monthStart, weekStart } from '../domain/dates'
 import { countDone, dayRatio, monthScore, overallRatio, ratio } from '../domain/progress'
-import { GROUPS, type AppData, type Day } from '../domain/types'
+import { GROUPS, type Day } from '../domain/types'
 
-export function Month({ data, today, openDay }: { data: AppData; today: Day; openDay: (d: Day) => void }) {
-  const { habits, logs } = data
+export function Month({ today, openDay }: { today: Day; openDay: (d: Day) => void }) {
+  const { habits, logs } = useLittle().data
   const [month, setMonth] = useState(monthStart(today))
   const last = monthEnd(month)
   const days = Array.from({ length: daysBetween(month, last) + 1 }, (_, i) => addDays(month, i))
