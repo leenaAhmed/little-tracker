@@ -9,6 +9,8 @@ interface Props {
   day: Day
   setDay: (d: Day) => void
   toggle: (id: string, day: Day) => void
+  signedIn: boolean
+  openSettings: () => void
 }
 
 const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
@@ -17,7 +19,7 @@ const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
   { period: 'month', title: 'This month', pastTitle: 'That month' },
 ]
 
-export function Today({ data, today, day, setDay, toggle }: Props) {
+export function Today({ data, today, day, setDay, toggle, signedIn, openSettings }: Props) {
   const { habits, logs } = data
   const strip = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
   const active = habits.filter((h) => spanAt(h, day))
@@ -27,9 +29,12 @@ export function Today({ data, today, day, setDay, toggle }: Props) {
 
   return (
     <>
-      <header className="top">
-        <h1>{day === today ? 'Today' : format(day, { weekday: 'long' })}</h1>
-        <p>{format(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p>
+      <header className="top split">
+        <div>
+          <h1>{day === today ? 'Today' : format(day, { weekday: 'long' })}</h1>
+          <p>{format(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p>
+        </div>
+        <button className="round" aria-label="Settings" onClick={openSettings}><Icon name="bell" /></button>
       </header>
 
       <div className="strip" role="group" aria-label="Last seven days">
@@ -71,6 +76,8 @@ export function Today({ data, today, day, setDay, toggle }: Props) {
       )}
 
       {active.length === 0 && <p className="empty">No habits on this day. Add one from the Habits tab.</p>}
+
+      {!signedIn && <button className="link" onClick={openSettings}>Sign in to save your steps and get reminders</button>}
 
       {SECTIONS.map(({ period, title, pastTitle }) => {
         const list = active.filter((h) => spanAt(h, day)!.period === period)

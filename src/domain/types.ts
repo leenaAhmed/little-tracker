@@ -23,6 +23,8 @@ export interface Habit {
   emoji: string
   group: GroupId
   spans: Span[]
+  /** Reminder time as HH:MM, on days it still needs doing. */
+  remindAt?: string
 }
 
 export interface AppData {

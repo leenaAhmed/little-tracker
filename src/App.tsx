@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Icon, type IconName } from './components/Icon'
-import { isDemo, useLittle, useToday } from './data/useLittle'
+import { deleteHabit, isDemo, saveHabit, toggle } from './data/little'
+import { useLittle, useToday } from './data/useLittle'
 import type { Day } from './domain/types'
 import { Habits } from './screens/Habits'
 import { Highlights } from './screens/Highlights'
 import { Month } from './screens/Month'
+import { Settings } from './screens/Settings'
 import { Today } from './screens/Today'
 
 type Tab = 'today' | 'month' | 'highlights' | 'habits'
@@ -17,8 +19,8 @@ const TABS: { id: Tab; label: string; icon: IconName }[] = [
 
 export function App() {
   const today = useToday()
-  const { data, toggle, saveHabit, deleteHabit } = useLittle(today)
-  const [tab, setTab] = useState<Tab>('today')
+  const { data, user } = useLittle()
+  const [tab, setTab] = useState<Tab | 'settings'>('today')
   const [day, setDay] = useState<Day>(today)
 
   // A new day begins: go to it.
@@ -36,7 +38,8 @@ export function App() {
     <>
       <main>
         {isDemo && <p className="demo">Sample data. Nothing here is saved.</p>}
-        {tab === 'today' && <Today data={data} today={today} day={day} setDay={setDay} toggle={toggle} />}
+        {tab === 'today' && <Today data={data} today={today} day={day} setDay={setDay} toggle={toggle} signedIn={!!user || isDemo} openSettings={() => setTab('settings')} />}
+        {tab === 'settings' && <Settings back={() => setTab('today')} />}
         {tab === 'month' && <Month data={data} today={today} openDay={openDay} />}
         {tab === 'highlights' && <Highlights data={data} today={today} />}
         {tab === 'habits' && <Habits habits={data.habits} today={today} save={saveHabit} remove={deleteHabit} />}

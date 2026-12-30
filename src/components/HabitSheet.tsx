@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { changeGoal, currentGoal, isPaused, pause, resume, type Goal } from '../domain/habits'
 import { GROUPS, type Day, type GroupId, type Habit, type Period } from '../domain/types'
+import { TimeRow } from '../screens/Settings'
 import { Icon } from './Icon'
 
 interface Props {
@@ -26,6 +27,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   const [period, setPeriod] = useState(goal.period)
   const [target, setTarget] = useState(goal.target)
   const [minutes, setMinutes] = useState(goal.minutes ?? 0)
+  const [remindAt, setRemindAt] = useState(habit?.remindAt ?? null)
   const [confirming, setConfirming] = useState(false)
   const paused = habit ? isPaused(habit) : false
   const max = PERIODS.find((p) => p.id === period)!.max
@@ -37,7 +39,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const next: Goal = { period, target, minutes: minutes || undefined }
-    const details = { name: name.trim(), emoji: emoji.trim() || '🌱', group }
+    const details = { name: name.trim(), emoji: emoji.trim() || '🌱', group, remindAt: remindAt ?? undefined }
     save(
       habit
         ? { ...(paused ? habit : changeGoal(habit, next, today)), ...details }
@@ -93,6 +95,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
               <Stepper label={period === 'week' ? 'Days a week' : 'Times a month'} value={target} min={1} max={max} step={1} onChange={setTarget} />
             )}
             <Stepper label="Minutes each time" value={minutes} min={0} max={240} step={5} empty="Not set" onChange={setMinutes} />
+            <TimeRow label="Remind me" hint="Needs reminders on in Settings" value={remindAt} fallback="19:00" onChange={setRemindAt} />
             {habit && <p className="hint">A new goal starts today. Past days keep the old one.</p>}
           </>
         )}

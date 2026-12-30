@@ -1,7 +1,6 @@
 import { addDays, addMonths, daysBetween } from '../domain/dates'
 import { starterHabits } from '../domain/habits'
 import type { AppData, Day } from '../domain/types'
-import type { Store } from './store'
 
 const CHANCE: Record<string, number> = {
   'quran-read': 0.88, 'quran-memorize': 0.62, spanish: 0.5, skin: 0.8, english: 0.5,
@@ -24,4 +23,3 @@ export function demoData(today: Day): AppData {
   return { version: 1, habits, logs }
 }
 
-export const demoStore = (today: Day): Store => ({ load: () => demoData(today), save: () => {} })

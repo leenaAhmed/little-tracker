@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { demoData } from '../data/demo'
-import { addDays, weekStart } from './dates'
-import { changeGoal, pause, resume } from './habits'
-import { dayRatio, highlights, monthScore, ratio } from './progress'
-import type { AppData, Day, Habit, Period } from './types'
+import { addDays, weekStart } from './dates.ts'
+import { changeGoal, pause, resume } from './habits.ts'
+import { dayRatio, highlights, monthScore, ratio } from './progress.ts'
+import type { AppData, Day, Habit, Period } from './types.ts'
 
 const habit = (period: Period, target: number, from: Day = '2026-01-01', to?: Day): Habit => ({
   id: 'h', name: 'H', emoji: '', group: 'care', spans: [{ period, target, from, to }],

@@ -1,4 +1,4 @@
-import type { Day, Period } from './types'
+import type { Day, Period } from './types.ts'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 

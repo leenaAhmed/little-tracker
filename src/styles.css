@@ -138,7 +138,8 @@ dialog { border: 0; padding: 0; color: inherit; background: var(--bg); width: 10
 dialog[open] { animation: rise 0.25s ease-out; }
 dialog::backdrop { background: rgb(64 51 79 / 0.35); }
 @keyframes rise { from { transform: translateY(30%); } }
-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.375rem; padding: 0.75rem 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem); }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.375rem; }
+dialog form { padding: 0.75rem 1.25rem calc(env(safe-area-inset-bottom) + 1.5rem); }
 form header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 form header .link:last-child { justify-self: end; }
 form label, legend, .stepper > span { font-weight: 750; font-size: 0.9375rem; }
@@ -163,6 +164,20 @@ input::placeholder { color: #8d8096; }
 .confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .confirm p { grid-column: 1 / -1; font-weight: 700; }
 .confirm .danger { background: #b3264f; color: #fff; }
+
+/* Settings */
+.back { display: flex; align-items: center; gap: 0.75rem; }
+.stack { display: grid; gap: 0.75rem; }
+.wide { justify-content: center; width: 100%; min-height: 3.125rem; padding: 0 1rem; }
+.center { justify-self: center; }
+.soft { min-height: 2.75rem; border-radius: 1rem; background: #f3e9dc; font-weight: 750; }
+.problem { font-weight: 700; color: #a02148; }
+.time-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.125rem; }
+.time-row input[type='time'] { width: auto; flex: none; margin: 0; height: 2.75rem; }
+.switch { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
+.switch span { display: grid; }
+.switch input { appearance: none; flex: none; margin: 0; width: 3rem; height: 1.875rem; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at 0.9375rem, #fff 0.6875rem, transparent 0.75rem) #b5a89a; cursor: pointer; }
+.switch input:checked { background: radial-gradient(circle at 2.0625rem, #fff 0.6875rem, transparent 0.75rem) #0e8f76; }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }

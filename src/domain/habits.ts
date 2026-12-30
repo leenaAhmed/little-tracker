@@ -1,5 +1,5 @@
-import { addDays } from './dates'
-import type { Day, GroupId, Habit, Span } from './types'
+import { addDays } from './dates.ts'
+import type { Day, GroupId, Habit, Span } from './types.ts'
 
 export type Goal = Pick<Span, 'period' | 'target' | 'minutes'>
 

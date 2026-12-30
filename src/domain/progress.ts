@@ -1,5 +1,5 @@
-import { addDays, addMonths, daysBetween, monthEnd, monthStart, periodOf } from './dates'
-import type { AppData, Day, Habit, Span } from './types'
+import { addDays, addMonths, daysBetween, monthEnd, monthStart, periodOf } from './dates.ts'
+import type { AppData, Day, Habit, Span } from './types.ts'
 
 type Logs = AppData['logs']
 

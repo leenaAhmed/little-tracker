@@ -1,0 +1,5 @@
+project_id = "dfxjgjebbzjjsilhkxgy"
+
+[functions.remind]
+# The function checks callers itself: the scheduler by secret, people by their session.
+verify_jwt = false

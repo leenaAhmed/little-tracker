@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { toDay } from '../domain/dates'
-import { starterHabits } from '../domain/habits'
-import type { AppData, Day, Habit } from '../domain/types'
-import { demoStore } from './demo'
-import { deviceStore } from './store'
+import type { Day } from '../domain/types'
+import { getState, subscribe } from './little'
 
-export const isDemo = new URLSearchParams(location.search).has('demo')
-const store = isDemo ? demoStore(toDay(new Date())) : deviceStore
+export const useLittle = () => useSyncExternalStore(subscribe, getState)
 
 /** Today's date, kept right when the app is reopened or left open past midnight. */
 export function useToday(): Day {
@@ -21,40 +18,4 @@ export function useToday(): Day {
     }
   }, [])
   return today
-}
-
-export function useLittle(today: Day) {
-  const [data, setData] = useState<AppData>(
-    () => store.load() ?? { version: 1, habits: starterHabits(today), logs: {} },
-  )
-  useEffect(() => {
-    store.save(data)
-  }, [data])
-
-  const toggle = useCallback((id: string, day: Day) => {
-    setData((d) => {
-      const ids = d.logs[day] ?? []
-      const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]
-      return { ...d, logs: { ...d.logs, [day]: next } }
-    })
-  }, [])
-
-  const saveHabit = useCallback((habit: Habit) => {
-    setData((d) => ({
-      ...d,
-      habits: d.habits.some((h) => h.id === habit.id)
-        ? d.habits.map((h) => (h.id === habit.id ? habit : h))
-        : [...d.habits, habit],
-    }))
-  }, [])
-
-  const deleteHabit = useCallback((id: string) => {
-    setData((d) => ({
-      ...d,
-      habits: d.habits.filter((h) => h.id !== id),
-      logs: Object.fromEntries(Object.entries(d.logs).map(([day, ids]) => [day, ids.filter((x) => x !== id)])),
-    }))
-  }, [])
-
-  return { data, toggle, saveHabit, deleteHabit }
 }
