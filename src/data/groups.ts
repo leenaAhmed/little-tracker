@@ -1,4 +1,5 @@
 import { addDays, toDay, weekStart } from '../domain/dates.ts'
+import { categoryOf, inCategory, sharedCategory } from '../domain/categories.ts'
 import { findMatch, sharedGoal, type Group } from '../domain/groups.ts'
 import { currentGoal } from '../domain/habits.ts'
 import type { Habit } from '../domain/types.ts'
@@ -36,7 +37,7 @@ async function linkMine(groups: Group[]) {
       const id = `shared-${shared.id}`
       const { habits } = getState().data
       const match = habits.find((h) => h.id === id) ?? findMatch(habits, shared)
-      if (!match) saveHabit({ id, name: shared.name, icon: shared.icon, group: shared.category, spans: [{ ...sharedGoal(shared), from: now() }] })
+      if (!match) saveHabit({ id, name: shared.name, icon: shared.icon, ...inCategory(sharedCategory(shared)), spans: [{ ...sharedGoal(shared), from: now() }] })
       shared.mine = match?.id ?? id
       await rpc('link_habit', { p_shared: shared.id, p_habit: shared.mine })
     }
@@ -67,12 +68,9 @@ export async function loadGroups() {
 /** Monthly habits don't fit a weekly challenge. */
 export const canShare = (h: Habit) => currentGoal(h).period !== 'month'
 
-/** The server keeps shared names to 40 characters. */
-const shortName = (name: string) => (name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name)
-
 const toShared = (h: Habit) => {
   const { period, target, minutes } = currentGoal(h)
-  return { key: h.id, name: shortName(h.name), icon: h.icon, category: h.group, period, target, minutes: minutes ?? null }
+  return { key: h.id, name: h.name, icon: h.icon, category: categoryOf(h), period, target, minutes: minutes ?? null }
 }
 
 export async function createGroup(name: string, myName: string, habits: Habit[]): Promise<string> {

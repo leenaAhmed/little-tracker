@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { categoryOf, inCategory, isQuran } from './categories'
+import { categoryOf, inCategory, isQuran, sharedCategory } from './categories'
 import { starterHabits } from './habits'
 
 it('places habits saved before there were six categories', () => {
@@ -14,7 +14,13 @@ it('keeps the category someone chose', () => {
   expect(categoryOf({ id: 'x', ...inCategory('life') })).toBe('life')
 })
 
-it('always saves a group the server knows', () => {
+it('reads shared habits from before and after', () => {
+  expect(sharedCategory({ key: 'x', category: 'out' })).toBe('people')
+  expect(sharedCategory({ key: 'gym', category: 'care' })).toBe('health')
+  expect(sharedCategory({ key: 'x', category: 'life' })).toBe('life')
+})
+
+it('always saves a group older versions know', () => {
   for (const c of ['faith', 'learning', 'health', 'care', 'people', 'life'] as const) {
     expect(['quran', 'learning', 'care', 'out']).toContain(inCategory(c).group)
   }

@@ -1,13 +1,14 @@
 import { addDays } from './dates.ts'
 import type { Goal } from './habits.ts'
-import type { Day, GroupId, Habit } from './types.ts'
+import type { CategoryId, Day, GroupId, Habit } from './types.ts'
 
 export interface SharedHabit {
   id: string
   key: string
   name: string
   icon: string
-  category: GroupId
+  /** Read it with sharedCategory. */
+  category: GroupId | CategoryId
   period: 'day' | 'week'
   target: number
   minutes: number | null

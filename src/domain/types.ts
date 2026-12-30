@@ -1,5 +1,5 @@
 export type Period = 'day' | 'week' | 'month'
-/** What the server knows; see categories.ts. */
+/** The first version's categories, still on older habits; see categories.ts. */
 export type GroupId = 'quran' | 'learning' | 'care' | 'out'
 export type CategoryId = 'faith' | 'learning' | 'health' | 'care' | 'people' | 'life'
 

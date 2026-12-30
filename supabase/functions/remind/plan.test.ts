@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { CATEGORIES, inCategory } from '../../../src/domain/categories'
 import { starterHabits } from '../../../src/domain/habits'
 import { addDays } from '../../../src/domain/dates'
 import { habitMessage, label } from './messages'
@@ -56,4 +57,16 @@ it('keeps the name of a renamed habit', () => {
 it('knows the local day', () => {
   expect(localNow(new Date('2026-12-30T22:30:00Z'), 'Africa/Cairo')).toEqual({ today: '2026-12-31', time: '00:30' })
   expect(localNow(new Date('2026-07-01T18:00:00Z'), 'Africa/Cairo').time).toBe('21:00')
+})
+
+it('has a message for every category, and mentions the mushaf only for Quran', () => {
+  const custom = { ...habits[0], id: 'x', name: 'الصلاة' }
+  for (const { id } of CATEGORIES) {
+    for (let turn = 0; turn < 6; turn++) {
+      const { title, body } = habitMessage({ ...custom, ...inCategory(id) }, 10, turn)
+      expect(title && body).toBeTruthy()
+      expect(body).not.toContain('المصحف')
+    }
+  }
+  expect([0, 1, 2].some((t) => habitMessage(habits[0], 10, t).body.includes('المصحف'))).toBe(true)
 })
