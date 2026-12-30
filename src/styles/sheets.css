@@ -26,6 +26,7 @@ input::placeholder { color: var(--soft); }
 .chips button { min-height: 2.75rem; padding: 0 1rem; border-radius: 2rem; background: var(--tint); font-weight: 700; }
 .chips [aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--mid); font-weight: 850; }
 .segments { display: grid; grid-template-columns: repeat(3, 1fr); background: #efebe2; border-radius: 1rem; padding: 0.25rem; }
+.segments.two { grid-template-columns: repeat(2, 1fr); }
 .segments button { min-height: 2.75rem; border-radius: 0.8125rem; font-weight: 700; }
 .segments [aria-pressed='true'] { background: var(--card); font-weight: 850; }
 .stepper { display: flex; align-items: center; gap: 0.5rem; }

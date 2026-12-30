@@ -6,7 +6,7 @@
 .soft { min-height: 2.75rem; border-radius: 1rem; background: #efebe2; font-weight: 750; }
 .problem { font-weight: 700; color: var(--red); }
 .time-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.125rem; }
-.time-row input[type='time'] { width: auto; flex: none; margin: 0; height: 2.75rem; }
+.time-row input[type='time'] { width: auto; flex: none; margin: 0; padding: 0 0.625rem; height: 2.75rem; }
 .switch { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
 .switch span { display: grid; }
 .switch input { appearance: none; flex: none; margin: 0; width: 3rem; height: 1.875rem; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at 0.9375rem, #fff 0.6875rem, transparent 0.75rem) #aeb0a6; cursor: pointer; }

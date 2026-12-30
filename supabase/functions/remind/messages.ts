@@ -27,74 +27,81 @@ export const label = (h: Habit) => (ARABIC[h.id]?.[0] === h.name ? ARABIC[h.id][
 
 const minutesText = (n?: number) => (n ? `${n} ${n >= 3 && n <= 10 ? 'دقايق' : 'دقيقة'} بس` : 'خطوة صغيرة بس')
 
-type Template = (name: string, time: string) => Message
+/** Who the messages talk to: Egyptian Arabic differs for a woman and a man. */
+export type Voice = 'f' | 'm'
+/** Picks the wording for the reader. */
+type Say = (woman: string, man: string) => string
+const SAY: Record<Voice, Say> = { f: (woman) => woman, m: (_, man) => man }
+
+type Template = (name: string, time: string, g: Say) => Message
 
 const LEARNING: Template[] = [
-  (n, t) => ({ title: 'هتفضلي تسكرولي كده كتير؟ 👀', body: `${n} لسه مستنيكي. ${t}، والموبايل مش هيطير.` }),
-  (n, t) => ({ title: 'آخر ريل، صح؟ 🙄', body: `قلتي كده من نص ساعة. يلا، ${n}: ${t}.` }),
-  (n, t) => ({ title: 'اقفلي الموبايل وقومي 📵', body: `${n}، ${t}. وبعدها اسكرولي براحتك.` }),
-  (n, t) => ({ title: 'بصي، من غير زعل 🤨', body: `الريلز مش هتذاكر مكانك. ${n}، ${t}.` }),
-  (n, t) => ({ title: 'مش هتذاكري شوية بقى؟ 📚', body: `${n} بيسأل عليكي. ${t} وتخلصي.` }),
+  (n, t, g) => ({ title: `${g('هتفضلي تسكرولي', 'هتفضل تسكرول')} كده كتير؟ 👀`, body: `${n} لسه ${g('مستنيكي', 'مستنيك')}. ${t}، والموبايل مش هيطير.` }),
+  (n, t, g) => ({ title: 'آخر ريل، صح؟ 🙄', body: `${g('قلتي', 'قلت')} كده من نص ساعة. يلا، ${n}: ${t}.` }),
+  (n, t, g) => ({ title: `${g('اقفلي', 'اقفل')} الموبايل ${g('وقومي', 'وقوم')} 📵`, body: `${n}، ${t}. وبعدها ${g('اسكرولي', 'اسكرول')} براحتك.` }),
+  (n, t, g) => ({ title: `${g('بصي', 'بص')}، من غير زعل 🤨`, body: `الريلز مش هتذاكر مكانك. ${n}، ${t}.` }),
+  (n, t, g) => ({ title: `مش ${g('هتذاكري', 'هتذاكر')} شوية بقى؟ 📚`, body: `${n} بيسأل ${g('عليكي', 'عليك')}. ${t} ${g('وتخلصي', 'وتخلص')}.` }),
 ]
 
 // Quran and the rest of faith: warm, never sarcastic.
 const QURAN: Template[] = [
-  (n, t) => ({ title: 'سيبي الموبايل شوية 🌙', body: `${n} النهارده لسه. ${t}، وهتفرق في يومك.` }),
-  (n) => ({ title: 'وقت هادي ليكي 🤍', body: `اقفلي السكرول وافتحي المصحف. ${n} مستنيكي.` }),
+  (n, t, g) => ({ title: `${g('سيبي', 'سيب')} الموبايل شوية 🌙`, body: `${n} النهارده لسه. ${t}، وهتفرق في يومك.` }),
+  (n, _, g) => ({ title: `وقت هادي ${g('ليكي', 'ليك')} 🤍`, body: `${g('اقفلي', 'اقفل')} السكرول ${g('وافتحي', 'وافتح')} المصحف. ${n} ${g('مستنيكي', 'مستنيك')}.` }),
   (n, t) => ({ title: 'ولو صفحة واحدة 📖', body: `${n}: ${t}. القليل الدايم أحسن.` }),
 ]
 
 const BY_CATEGORY: Record<CategoryId, Template[]> = {
   learning: LEARNING,
   faith: [
-    (n) => ({ title: 'سيبي الموبايل شوية 🌙', body: `${n} لسه النهارده. هتفرق في يومك.` }),
-    (n) => ({ title: 'دقايق ليكي ولربنا 🤍', body: `اقفلي السكرول. ${n} دلوقتي.` }),
+    (n, _, g) => ({ title: `${g('سيبي', 'سيب')} الموبايل شوية 🌙`, body: `${n} لسه النهارده. هتفرق في يومك.` }),
+    (n, _, g) => ({ title: `دقايق ${g('ليكي', 'ليك')} ولربنا 🤍`, body: `${g('اقفلي', 'اقفل')} السكرول. ${n} دلوقتي.` }),
   ],
   health: [
-    (n, t) => ({ title: 'جسمك بيسأل عليكي 💚', body: `${n} لسه. ${t}، والموبايل يستنى.` }),
-    (n) => ({ title: 'قومي من على الكنبة 🛋️', body: `${n} مستنيكي. هتحسي بالفرق.` }),
+    (n, t, g) => ({ title: `جسمك بيسأل ${g('عليكي', 'عليك')} 💚`, body: `${n} لسه. ${t}، والموبايل يستنى.` }),
+    (n, _, g) => ({ title: `${g('قومي', 'قوم')} من على الكنبة 🛋️`, body: `${n} ${g('مستنيكي', 'مستنيك')}. ${g('هتحسي', 'هتحس')} بالفرق.` }),
   ],
   life: [
-    (n, t) => ({ title: 'خلصيها وارتاحي منها ✅', body: `${n}: ${t}. وبعدها اسكرولي براحتك.` }),
-    (n) => ({ title: 'مش هتخلص لوحدها 🙃', body: `${n} لسه مستنيكي. يلا بينا.` }),
+    (n, t, g) => ({ title: `${g('خلصيها', 'خلصها')} ${g('وارتاحي', 'وارتاح')} منها ✅`, body: `${n}: ${t}. وبعدها ${g('اسكرولي', 'اسكرول')} براحتك.` }),
+    (n, _, g) => ({ title: 'مش هتخلص لوحدها 🙃', body: `${n} لسه ${g('مستنيكي', 'مستنيك')}. يلا بينا.` }),
   ],
   care: [
-    (n, t) => ({ title: 'قومي دلعي نفسك 💆‍♀️', body: `${n} لسه. ${t}، والموبايل يستنى.` }),
-    (n) => ({ title: 'الكنبة مش هتزعل لو قمتي 🛋️', body: `${n} مستنيكي. يلا بينا.` }),
-    (n) => ({ title: 'إنتي أهم من التايم لاين ✨', body: `اقفلي الموبايل. ${n} دلوقتي.` }),
+    (n, t, g) => ({ title: `${g('قومي', 'قوم')} ${g('دلعي', 'دلع')} نفسك ${g('💆‍♀️', '💆‍♂️')}`, body: `${n} لسه. ${t}، والموبايل يستنى.` }),
+    (n, _, g) => ({ title: `الكنبة مش هتزعل لو ${g('قمتي', 'قمت')} 🛋️`, body: `${n} ${g('مستنيكي', 'مستنيك')}. يلا بينا.` }),
+    (n, _, g) => ({ title: `${g('إنتي', 'إنت')} أهم من التايم لاين ✨`, body: `${g('اقفلي', 'اقفل')} الموبايل. ${n} دلوقتي.` }),
   ],
   people: [
-    (n) => ({ title: 'الشهر بيجري 🏃‍♀️', body: `${n} لسه ماحصلتش. كلميهم وحددي يوم دلوقتي.` }),
-    (n) => ({ title: 'اخرجي من الشاشة شوية ☕', body: `${n} لسه على الليستة. اختاري يوم.` }),
+    (n, _, g) => ({ title: `الشهر بيجري ${g('🏃‍♀️', '🏃‍♂️')}`, body: `${n} لسه ماحصلتش. ${g('كلميهم', 'كلمهم')} ${g('وحددي', 'وحدد')} يوم دلوقتي.` }),
+    (n, _, g) => ({ title: `${g('اخرجي', 'اخرج')} من الشاشة شوية ☕`, body: `${n} لسه على الليستة. ${g('اختاري', 'اختار')} يوم.` }),
   ],
 }
 
 const BY_HABIT: Record<string, Template[]> = {
   gym: [
-    () => ({ title: 'الجيم مش هييجي لحد عندك 💪', body: 'البسي وانزلي. أصعب حتة هي باب البيت.' }),
+    (_n, _t, g) => ({ title: 'الجيم مش هييجي لحد عندك 💪', body: `${g('البسي', 'البس')} ${g('وانزلي', 'وانزل')}. أصعب حتة هي باب البيت.` }),
     () => ({ title: 'صوابعك اتمرنت كفاية 😏', body: 'السكرول مش كارديو. يلا على الجيم.' }),
-    () => ({ title: 'قومي قبل ما تقنعي نفسك بلأ 👟', body: 'الجزمة، الإزازة، الباب. يلا.' }),
+    (_n, _t, g) => ({ title: `${g('قومي', 'قوم')} قبل ما ${g('تقنعي', 'تقنع')} نفسك بلأ 👟`, body: 'الجزمة، الإزازة، الباب. يلا.' }),
   ],
 }
 
 const pick = <T>(list: T[], turn: number) => list[turn % list.length]
 
-export const habitMessage = (h: Habit, minutes: number | undefined, turn: number): Message =>
-  pick(BY_HABIT[h.id] ?? (isQuran(h) ? QURAN : BY_CATEGORY[categoryOf(h)]), turn)(label(h), minutesText(minutes))
+export const habitMessage = (h: Habit, minutes: number | undefined, turn: number, voice: Voice): Message =>
+  pick(BY_HABIT[h.id] ?? (isQuran(h) ? QURAN : BY_CATEGORY[categoryOf(h)]), turn)(label(h), minutesText(minutes), SAY[voice])
 
 const steps = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
 
 const NIGHT = [
-  (n: number) => `فاضلك ${steps(n)} وتقفلي اليوم 🌙`,
-  (n: number) => `متناميش عليهم، فاضلك ${steps(n)} 😴`,
-  (n: number) => `سيبي الموبايل، لسه ${steps(n)} 📵`,
+  (n: number, g: Say) => `فاضلك ${steps(n)} ${g('وتقفلي', 'وتقفل')} اليوم 🌙`,
+  (n: number, g: Say) => `${g('متناميش', 'متنامش')} عليهم، فاضلك ${steps(n)} 😴`,
+  (n: number, g: Say) => `${g('سيبي', 'سيب')} الموبايل، لسه ${steps(n)} 📵`,
   (n: number) => `اليوم لسه ماخلصش، فاضلك ${steps(n)} 💛`,
 ]
 
-export const nightMessage = (left: Habit[], turn: number): Message => {
+export const nightMessage = (left: Habit[], turn: number, voice: Voice): Message => {
+  const g = SAY[voice]
   const names = left.slice(0, 3).map(label).join('، ')
   const more = left.length > 3 ? ` و${left.length - 3} كمان` : ''
-  return { title: pick(NIGHT, turn)(left.length), body: `${names}${more}. قومي خلصيهم وبعدين نامي مرتاحة.` }
+  return { title: pick(NIGHT, turn)(left.length, g), body: `${names}${more}. ${g('قومي', 'قوم')} ${g('خلصيهم', 'خلصهم')} وبعدين ${g('نامي', 'نام')} ${g('مرتاحة', 'مرتاح')}.` }
 }
 
 /** From one group member to another. Worded for anyone, as we don't know who is reading. */
@@ -109,7 +116,10 @@ export const cheerMessage = (from: string, group: string): Message => ({
   body: `خلصت خطوات "${group}" النهارده. عاش!`,
 })
 
-export const testMessage: Message = {
-  title: 'أيوه، أنا اللي هزن عليكي 😌',
-  body: 'الإشعارات شغالة. اقفلي الموبايل بقى وقومي اعملي حاجة.',
+export const testMessage = (voice: Voice): Message => {
+  const g = SAY[voice]
+  return {
+    title: `أيوه، أنا اللي هزن ${g('عليكي', 'عليك')} 😌`,
+    body: `الإشعارات شغالة. ${g('اقفلي', 'اقفل')} الموبايل بقى ${g('وقومي', 'وقوم')} ${g('اعملي', 'اعمل')} حاجة.`,
+  }
 }

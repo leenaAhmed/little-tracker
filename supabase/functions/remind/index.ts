@@ -156,7 +156,8 @@ Deno.serve(async (req) => {
     if (action === 'key') return reply({ publicKey: (await vapid()).publicKey })
     if (action === 'test') {
       const subs = await rows(db.from('push_subscriptions').select('*').eq('user_id', data.user.id))
-      return reply({ sent: await send(subs, testMessage, 'test') })
+      const settings = (await rows(db.from('reminders').select('*').eq('user_id', data.user.id)))[0]
+      return reply({ sent: await send(subs, testMessage(settings?.voice ?? 'f'), 'test') })
     }
     if (action === 'nudge') {
       const result = await nudge(data.user.id, String(to), String(group), !!cheer)

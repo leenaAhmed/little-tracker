@@ -1,11 +1,13 @@
 import { daysBetween } from '../../../src/domain/dates.ts'
 import { isOpen, needsToday, spanAt } from '../../../src/domain/progress.ts'
 import type { AppData, Day, Habit } from '../../../src/domain/types.ts'
-import { habitMessage, nightMessage, type Message } from './messages.ts'
+import { habitMessage, nightMessage, type Message, type Voice } from './messages.ts'
 
 export interface Settings {
   nudge_at: string | null
   night_at: string | null
+  /** Empty for people who turned reminders on before there was a choice. */
+  voice?: Voice | null
 }
 export interface Reminder extends Message {
   /** One of each kind goes out per day. */
@@ -38,12 +40,13 @@ export function plan(data: Pick<AppData, 'habits' | 'logs'>, settings: Settings,
   const turn = turnOf(today)
   const left = needsToday(habits, logs, today)
   const badge = left.length
+  const voice = settings.voice ?? 'f'
   const out: Reminder[] = []
   const minutes = (h: Habit) => spanAt(h, today)?.minutes
 
   habits.forEach((h, i) => {
     if (isDue(h.remindAt, now) && isOpen(h, logs, today)) {
-      out.push({ kind: `habit:${h.id}`, badge, ...habitMessage(h, minutes(h), turn + i) })
+      out.push({ kind: `habit:${h.id}`, badge, ...habitMessage(h, minutes(h), turn + i, voice) })
     }
   })
 
@@ -52,9 +55,9 @@ export function plan(data: Pick<AppData, 'habits' | 'logs'>, settings: Settings,
     const pool = left.filter((h) => !h.remindAt)
     if (pool.length) {
       const h = pool[turn % pool.length]
-      out.push({ kind: 'nudge', badge, ...habitMessage(h, minutes(h), Math.floor(turn / pool.length)) })
+      out.push({ kind: 'nudge', badge, ...habitMessage(h, minutes(h), Math.floor(turn / pool.length), voice) })
     }
   }
-  if (left.length && isDue(settings.night_at, now)) out.push({ kind: 'night', badge, ...nightMessage(left, turn) })
+  if (left.length && isDue(settings.night_at, now)) out.push({ kind: 'night', badge, ...nightMessage(left, turn, voice) })
   return out
 }

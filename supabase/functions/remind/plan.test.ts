@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORIES, inCategory } from '../../../src/domain/categories'
 import { starterHabits } from '../../../src/domain/habits'
 import { addDays } from '../../../src/domain/dates'
-import { habitMessage, label } from './messages'
+import { habitMessage, label, nightMessage, testMessage, type Voice } from './messages'
 import { localNow, plan } from './plan'
 
 const today = '2026-12-30' // Wednesday; the week ends Friday
@@ -51,7 +51,7 @@ describe('plan', () => {
 
 it('keeps the name of a renamed habit', () => {
   expect(label({ ...habits[0], name: 'Surah Al-Kahf' })).toBe('Surah Al-Kahf')
-  for (const h of habits) for (let i = 0; i < 5; i++) expect(JSON.stringify(habitMessage(h, 15, i))).not.toContain('undefined')
+  for (const h of habits) for (let i = 0; i < 5; i++) expect(JSON.stringify(habitMessage(h, 15, i, 'f'))).not.toContain('undefined')
 })
 
 it('knows the local day', () => {
@@ -63,10 +63,32 @@ it('has a message for every category, and mentions the mushaf only for Quran', (
   const custom = { ...habits[0], id: 'x', name: 'الصلاة' }
   for (const { id } of CATEGORIES) {
     for (let turn = 0; turn < 6; turn++) {
-      const { title, body } = habitMessage({ ...custom, ...inCategory(id) }, 10, turn)
+      const { title, body } = habitMessage({ ...custom, ...inCategory(id) }, 10, turn, 'm')
       expect(title && body).toBeTruthy()
       expect(body).not.toContain('المصحف')
     }
   }
-  expect([0, 1, 2].some((t) => habitMessage(habits[0], 10, t).body.includes('المصحف'))).toBe(true)
+  expect([0, 1, 2].some((t) => habitMessage(habits[0], 10, t, 'f').body.includes('المصحف'))).toBe(true)
+})
+
+describe('voice', () => {
+  const all = (voice: Voice) => {
+    const list = [...habits, ...CATEGORIES.map(({ id }) => ({ ...habits[0], id: 'x', name: 'X', ...inCategory(id) }))]
+    const turns = Array.from({ length: 5 }, (_, i) => i)
+    const messages = [...list.flatMap((h) => turns.map((i) => habitMessage(h, 10, i, voice))), ...turns.map((i) => nightMessage(habits, i, voice)), testMessage(voice)]
+    return messages.map((m) => `${m.title} ${m.body}`).join('\n')
+  }
+  it('talks to a man without any wording meant for a woman', () => {
+    // Commands and verbs to a woman end in ي; these words end so for everyone.
+    const fine = ['الموبايل', 'في', 'اللي', 'هييجي', 'بيجري', 'هادي', 'دلوقتي', 'هي', 'الأسباني']
+    const words = all('m').match(/[\u0621-\u064A]+ي(?![\u0621-\u064A])/g) ?? []
+    expect([...new Set(words)].filter((w) => !fine.includes(w))).toEqual([])
+    expect(all('m')).not.toMatch(/‍♀|مرتاحة|متناميش/)
+  })
+  it('talks to a woman by default', () => {
+    const night = (voice?: Voice | null) => plan({ habits, logs: {} }, { ...settings, voice }, today, '21:00')[0].body
+    expect(night(null)).toContain('قومي')
+    expect(night(undefined)).toContain('قومي')
+    expect(night('m')).toContain('قوم خلصهم وبعدين نام مرتاح.')
+  })
 })
