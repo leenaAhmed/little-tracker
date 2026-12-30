@@ -51,17 +51,27 @@ const starter: [string, string, string, CategoryId, Goal][] = [
 ]
 
 const more: typeof starter = [
+  ['pray', 'Pray on time', 'sun', 'faith', { period: 'day', target: 1 }],
+  ['language', 'Learn a language', 'languages', 'learning', { period: 'day', target: 1, minutes: 15 }],
   ['read', 'Read a book', 'book', 'learning', { period: 'day', target: 1, minutes: 15 }],
   ['water', 'Drink enough water', 'water', 'health', { period: 'day', target: 1 }],
   ['walk', 'Go for a walk', 'walk', 'health', { period: 'week', target: 3, minutes: 30 }],
+  ['sleep', 'Sleep early', 'moon', 'health', { period: 'day', target: 1 }],
   ['family', 'Call family', 'phone', 'people', { period: 'week', target: 1 }],
+  ['tidy', 'Tidy up', 'home', 'life', { period: 'week', target: 2 }],
 ]
+
+/** One person's own habits: in the sample data, but not suggested to everyone. */
+const PERSONAL = ['spanish', 'career', 'mama']
 
 const build = (list: typeof starter, from: Day): Habit[] =>
   list.map(([id, name, icon, category, goal]) => ({ id, name, icon, ...inCategory(category), spans: [{ ...goal, from }] }))
 
-/** Suggestions for someone setting up. Nobody gets these unless they pick them. */
-export const habitIdeas = (from: Day) => build([...starter, ...more], from)
+/** Suggestions for someone setting up: a fixed list, never what other people wrote. */
+export const habitIdeas = (from: Day) => build([...starter, ...more].filter(([id]) => !PERSONAL.includes(id)), from)
+
+/** Icons of built-in habits, for data saved before habits had drawn icons. */
+export const builtInIcon = (id: string) => [...starter, ...more].find((h) => h[0] === id)?.[2]
 
 /** The set behind the sample data. */
 export const starterHabits = (from: Day) => build(starter, from)

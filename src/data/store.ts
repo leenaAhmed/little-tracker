@@ -1,5 +1,5 @@
 import { toDay } from '../domain/dates.ts'
-import { habitIdeas } from '../domain/habits.ts'
+import { builtInIcon } from '../domain/habits.ts'
 import type { AppData } from '../domain/types.ts'
 import { createStore } from './createStore.ts'
 import { demoData } from './demo.ts'
@@ -24,8 +24,7 @@ const read = <T>(key: string): T | null => JSON.parse(localStorage.getItem(key) 
 
 /** Data saved before habits had drawn icons kept an emoji instead. */
 function withIcons(data: AppData): AppData {
-  const known = new Map(habitIdeas('2026-01-01').map((h) => [h.id, h.icon]))
-  return { ...data, habits: data.habits.map((h) => (h.icon ? h : { ...h, icon: known.get(h.id) ?? 'sprout' })) }
+  return { ...data, habits: data.habits.map((h) => (h.icon ? h : { ...h, icon: builtInIcon(h.id) ?? 'sprout' })) }
 }
 
 /** A device nobody has used yet. */

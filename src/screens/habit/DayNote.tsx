@@ -17,6 +17,7 @@ export function DayNote({ habit, today, day }: { habit: Habit; today: Day; day: 
         <input
           key={`${day}:${saved}`}
           dir="auto"
+          autoComplete="off"
           defaultValue={saved}
           maxLength={120}
           placeholder={isQuran(habit) ? 'Al-Mulk, ayah 1 to 10' : 'Where did you stop?'}

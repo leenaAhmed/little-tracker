@@ -22,6 +22,10 @@ const ARABIC: Record<string, [english: string, arabic: string]> = {
   water: ['Drink enough water', 'شرب المية'],
   walk: ['Go for a walk', 'المشي'],
   family: ['Call family', 'مكالمة العيلة'],
+  pray: ['Pray on time', 'الصلاة'],
+  language: ['Learn a language', 'مذاكرة اللغة'],
+  sleep: ['Sleep early', 'النوم بدري'],
+  tidy: ['Tidy up', 'الترتيب'],
 }
 export const label = (h: Habit) => (ARABIC[h.id]?.[0] === h.name ? ARABIC[h.id][1] : h.name)
 

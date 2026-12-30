@@ -49,7 +49,7 @@ export function HabitSheet({ habit, today, close }: Props) {
     <Sheet title={habit ? 'Edit habit' : 'New habit'} action="Save" disabled={!name.trim()} submit={submit} close={close}>
       <div className="name-row">
         <IconPicker value={icon} category={category} onChange={setIcon} />
-        <label>Name<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={60} required /></label>
+        <label>Name<input dir="auto" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={60} required /></label>
       </div>
 
       <fieldset>
