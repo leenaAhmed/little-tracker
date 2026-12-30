@@ -17,6 +17,10 @@ const ARABIC: Record<string, [english: string, arabic: string]> = {
   hair: ['Hair routine', 'روتين الشعر'],
   outing: ['Go out', 'الخروجة'],
   mama: ['Out with Mama', 'خروجة ماما'],
+  read: ['Read a book', 'القراية'],
+  water: ['Drink enough water', 'شرب المية'],
+  walk: ['Go for a walk', 'المشي'],
+  family: ['Call family', 'مكالمة العيلة'],
 }
 export const label = (h: Habit) => (ARABIC[h.id]?.[0] === h.name ? ARABIC[h.id][1] : h.name)
 
@@ -78,6 +82,18 @@ export const nightMessage = (left: Habit[], turn: number): Message => {
   const more = left.length > 3 ? ` و${left.length - 3} كمان` : ''
   return { title: pick(NIGHT, turn)(left.length), body: `${names}${more}. قومي خلصيهم وبعدين نامي مرتاحة.` }
 }
+
+/** From one group member to another. Worded for anyone, as we don't know who is reading. */
+const NUDGES: ((from: string, group: string) => Message)[] = [
+  (from, group) => ({ title: `${from}: يلا بقى 👀`, body: `"${group}" مستنيين خطواتك النهارده. الموبايل يستنى شوية.` }),
+  (from, group) => ({ title: `زقة من ${from} 😏`, body: `السكرول مش بيتحسب في "${group}". يلا بينا.` }),
+  (from, group) => ({ title: `${from} في السباق، وإنت؟ 🏃`, body: `لسه في وقت تلحق "${group}". خطوة واحدة بس.` }),
+]
+export const nudgeMessage = (from: string, group: string, turn: number) => pick(NUDGES, turn)(from, group)
+export const cheerMessage = (from: string, group: string): Message => ({
+  title: `تصقيفة من ${from} 👏`,
+  body: `خلصت خطوات "${group}" النهارده. عاش!`,
+})
 
 export const testMessage: Message = {
   title: 'أيوه، أنا اللي هزن عليكي 😌',

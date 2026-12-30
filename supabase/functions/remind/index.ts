@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import webpush from 'web-push'
 import { addDays } from '../../../src/domain/dates.ts'
 import type { AppData, Habit } from '../../../src/domain/types.ts'
-import { testMessage, type Message } from './messages.ts'
+import { cheerMessage, nudgeMessage, testMessage, type Message } from './messages.ts'
 import { localNow, plan } from './plan.ts'
 
 const APP_URL = 'https://leenaahmed.github.io/little-tracker/'
@@ -69,6 +69,21 @@ async function send(subs: Subscription[], message: Message, tag: string): Promis
   return sent
 }
 
+/** One push a day from each member to another, worded by whether they still have steps left. */
+async function nudge(from: string, to: string, groupId: string, cheer: boolean): Promise<'sent' | 'already' | 'off' | null> {
+  const members = await rows(db.from('group_members').select('user_id, name').eq('group_id', groupId).in('user_id', [from, to]))
+  const sender = members.find((m: { user_id: string }) => m.user_id === from)
+  if (from === to || !sender || members.length < 2) return null
+  const [{ name }] = await rows(db.from('groups').select('name').eq('id', groupId))
+  const subs = await rows(db.from('push_subscriptions').select('*').eq('user_id', to))
+  if (!subs.length) return 'off'
+  const day = new Date().toISOString().slice(0, 10)
+  const claimed = await rows(db.from('sent_reminders').upsert({ user_id: to, day, kind: `from:${from}` }, { ignoreDuplicates: true }).select())
+  if (!claimed.length) return 'already'
+  const message = cheer ? cheerMessage(sender.name, name) : nudgeMessage(sender.name, name, Number(day.slice(8)))
+  return (await send(subs, message, `from:${from}`)) ? 'sent' : 'off'
+}
+
 async function remindUser(userId: string, subs: Subscription[], now: Date) {
   const settings = (await rows(db.from('reminders').select('*').eq('user_id', userId)))[0]
   if (!settings) return
@@ -91,7 +106,7 @@ async function remindUser(userId: string, subs: Subscription[], now: Date) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
-    const { action } = await req.json()
+    const { action, to, group, cheer } = await req.json()
 
     if (action === 'cron') {
       const secret = await config('cron_secret')
@@ -112,6 +127,10 @@ Deno.serve(async (req) => {
     if (action === 'test') {
       const subs = await rows(db.from('push_subscriptions').select('*').eq('user_id', data.user.id))
       return reply({ sent: await send(subs, testMessage, 'test') })
+    }
+    if (action === 'nudge') {
+      const result = await nudge(data.user.id, String(to), String(group), !!cheer)
+      return result ? reply({ result }) : reply({ error: 'Not in this group' }, 403)
     }
     return reply({ error: 'Unknown action' }, 400)
   } catch (e) {

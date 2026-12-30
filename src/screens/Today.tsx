@@ -1,6 +1,8 @@
+import { Users } from 'lucide-react'
 import { useState } from 'react'
 import { HabitIcon } from '../components/HabitIcon'
 import { HabitSheet } from '../components/HabitSheet'
+import { FirstSteps } from '../components/FirstSteps'
 import { Icon } from '../components/Icon'
 import { deleteHabit, saveHabit } from '../data/little'
 import { addDays, daysBetween, format, periodOf } from '../domain/dates'
@@ -14,6 +16,8 @@ interface Props {
   setDay: (d: Day) => void
   toggle: (id: string, day: Day) => void
   openHabit: (id: string) => void
+  loading: boolean
+  shared: Set<string>
   signedIn: boolean
   openSettings: () => void
 }
@@ -24,7 +28,7 @@ const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
   { period: 'month', title: 'This month', pastTitle: 'That month' },
 ]
 
-export function Today({ data, today, day, setDay, toggle, openHabit, signedIn, openSettings }: Props) {
+export function Today({ data, today, day, setDay, toggle, openHabit, loading, shared, signedIn, openSettings }: Props) {
   const { habits, logs } = data
   const [adding, setAdding] = useState(false)
   const strip = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6))
@@ -32,6 +36,8 @@ export function Today({ data, today, day, setDay, toggle, openHabit, signedIn, o
   const daily = active.filter((h) => spanAt(h, day)!.period === 'day')
   const doneDaily = daily.filter((h) => isDone(logs, h.id, day)).length
   const allDone = daily.length > 0 && doneDaily === daily.length
+
+  if (!habits.length) return <FirstSteps today={today} loading={loading} signedIn={signedIn} openSettings={openSettings} />
 
   return (
     <>
@@ -105,7 +111,7 @@ export function Today({ data, today, day, setDay, toggle, openHabit, signedIn, o
             </div>
             <ul className="cards">
               {list.map((h) => (
-                <HabitRow key={h.id} habit={h} logs={logs} day={day} today={today} onToggle={() => toggle(h.id, day)} onOpen={() => openHabit(h.id)} />
+                <HabitRow key={h.id} habit={h} logs={logs} day={day} today={today} onToggle={() => toggle(h.id, day)} onOpen={() => openHabit(h.id)} shared={shared.has(h.id)} />
               ))}
             </ul>
           </section>
@@ -117,7 +123,7 @@ export function Today({ data, today, day, setDay, toggle, openHabit, signedIn, o
   )
 }
 
-function HabitRow({ habit, logs, day, today, onToggle, onOpen }: { habit: Habit; logs: AppData['logs']; day: Day; today: Day; onToggle: () => void; onOpen: () => void }) {
+function HabitRow({ habit, logs, day, today, onToggle, onOpen, shared }: { habit: Habit; logs: AppData['logs']; day: Day; today: Day; onToggle: () => void; onOpen: () => void; shared: boolean }) {
   const { period, target, minutes } = spanAt(habit, day)!
   const done = isDone(logs, habit.id, day)
   const { from, to } = periodOf(day, period)
@@ -138,7 +144,7 @@ function HabitRow({ habit, logs, day, today, onToggle, onOpen }: { habit: Habit;
       <button className="habit" onClick={onOpen}>
         <HabitIcon habit={habit} />
         <span className="text">
-          <b dir="auto">{habit.name}</b>
+          <b dir="auto">{habit.name}{shared && <Users className="shared-mark" aria-label="shared with a group" />}</b>
           {note && <small>{note}</small>}
           {period !== 'day' && (
             <span className="pips" aria-hidden="true">

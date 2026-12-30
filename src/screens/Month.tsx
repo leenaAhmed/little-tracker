@@ -30,7 +30,7 @@ export function Month({ data, today, openDay }: { data: AppData; today: Day; ope
 
       <section className="hero">
         <strong>{percent(overall)}</strong>
-        <p>{overall === null ? 'Your score shows up once you finish a goal' : last >= today ? 'of your goals met so far' : 'of your goals met'}</p>
+        <p>{!habits.length ? 'Add a habit and your month fills in here' : overall === null ? 'Your score shows up once you finish a goal' : last >= today ? 'of your goals met so far' : 'of your goals met'}</p>
       </section>
 
       <section className="panel">

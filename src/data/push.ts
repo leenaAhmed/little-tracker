@@ -14,8 +14,8 @@ const subscription = async () => (pushSupported() ? ((await (await navigator.ser
 
 export const isPushOn = async () => pushSupported() && Notification.permission === 'granted' && !!(await subscription())
 
-async function call<T>(action: 'key' | 'test'): Promise<T> {
-  const { data, error } = await cloud.functions.invoke('remind', { body: { action } })
+async function call<T>(action: 'key' | 'test' | 'nudge', details?: object): Promise<T> {
+  const { data, error } = await cloud.functions.invoke('remind', { body: { action, ...details } })
   if (error) throw error
   return data
 }
@@ -50,3 +50,6 @@ export async function turnOffPush() {
 }
 
 export const sendTest = async () => (await call<{ sent: number }>('test')).sent > 0
+
+export const nudge = async (to: string, group: string, cheer: boolean) =>
+  (await call<{ result: 'sent' | 'already' | 'off' }>('nudge', { to, group, cheer })).result

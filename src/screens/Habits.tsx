@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IdeasSheet } from '../components/IdeasSheet'
 import { HabitIcon } from '../components/HabitIcon'
 import { HabitSheet } from '../components/HabitSheet'
 import { Icon } from '../components/Icon'
@@ -16,6 +17,7 @@ interface Props {
 
 export function Habits({ habits, today, save, remove, openHabit }: Props) {
   const [adding, setAdding] = useState(false)
+  const [ideas, setIdeas] = useState(false)
   const paused = habits.filter(isPaused)
 
   const row = (h: Habit) => (
@@ -52,6 +54,9 @@ export function Habits({ habits, today, save, remove, openHabit }: Props) {
           <ul className="cards">{paused.map(row)}</ul>
         </section>
       )}
+      {!habits.length && <p className="empty">No habits yet. Add your own or start from an idea.</p>}
+      <button className="soft" onClick={() => setIdeas(true)}>Browse ideas</button>
+      {ideas && <IdeasSheet today={today} close={() => setIdeas(false)} />}
       {adding && (
         <HabitSheet habit={null} today={today} save={save} remove={remove} close={() => setAdding(false)} />
       )}

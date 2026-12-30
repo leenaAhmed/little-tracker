@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { changeGoal, currentGoal, isPaused, pause, resume, type Goal } from '../domain/habits'
 import { GROUPS, type Day, type GroupId, type Habit, type Period } from '../domain/types'
 import { TimeRow } from '../screens/Settings'
 import { Icon } from './Icon'
 import { IconPicker } from './IconPicker'
+import { Sheet } from './Sheet'
 
 interface Props {
   habit: Habit | null
@@ -20,7 +21,6 @@ const PERIODS: { id: Period; label: string; max: number }[] = [
 ]
 
 export function HabitSheet({ habit, today, save, remove, close }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const goal: Goal = habit ? currentGoal(habit) : { period: 'day', target: 1 }
   const [name, setName] = useState(habit?.name ?? '')
   const [icon, setIcon] = useState(habit?.icon ?? 'sprout')
@@ -33,12 +33,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   const paused = habit ? isPaused(habit) : false
   const max = PERIODS.find((p) => p.id === period)!.max
 
-  useEffect(() => {
-    dialog.current?.showModal()
-  }, [])
-
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault()
+  const submit = () => {
     const next: Goal = { period, target, minutes: minutes || undefined }
     const details = { name: name.trim(), icon, group, remindAt: remindAt ?? undefined }
     save(
@@ -50,14 +45,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
   }
 
   return (
-    <dialog ref={dialog} onClose={close} onClick={(e) => e.target === dialog.current && close()} aria-labelledby="sheet-title">
-      <form onSubmit={submit}>
-        <header>
-          <button type="button" className="link" onClick={close}>Cancel</button>
-          <h2 id="sheet-title">{habit ? 'Edit habit' : 'New habit'}</h2>
-          <button className="link strong" disabled={!name.trim()}>Save</button>
-        </header>
-
+    <Sheet title={habit ? 'Edit habit' : 'New habit'} action="Save" disabled={!name.trim()} submit={submit} close={close}>
         <div className="name-row">
           <IconPicker value={icon} group={group} onChange={setIcon} />
           <label>Name<input dir="auto" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={40} required /></label>
@@ -123,8 +111,7 @@ export function HabitSheet({ habit, today, save, remove, close }: Props) {
             )}
           </div>
         )}
-      </form>
-    </dialog>
+    </Sheet>
   )
 }
 

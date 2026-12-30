@@ -27,7 +27,7 @@ const withIcons = (data: AppData | null) => {
   return data && { ...data, habits: data.habits.map((h) => (h.icon ? h : { ...h, icon: starters.get(h.id) ?? 'sprout' })) }
 }
 const fresh = () => ({
-  data: { version: 1, habits: starterHabits(toDay(new Date())), logs: {} } as AppData,
+  data: { version: 1, habits: [], logs: {} } as AppData,
   pending: { habits: {}, days: {} } as Pending,
   owner: null,
 })
@@ -35,7 +35,7 @@ const fresh = () => ({
 let state: State = {
   ...fresh(),
   ...(isDemo ? { data: demoData(toDay(new Date())) } : { data: withIcons(read<AppData>(DATA)) ?? fresh().data, ...(read<Pick<State, 'pending' | 'owner'>>(META) ?? {}) }),
-  user: null,
+  user: isDemo ? { id: 'me', email: '' } : null,
   status: 'idle',
 }
 const listeners = new Set<() => void>()
@@ -78,6 +78,10 @@ export function saveHabit(habit: Habit) {
   const { habits } = state.data
   const exists = habits.some((h) => h.id === habit.id)
   edit({ ...state.data, habits: exists ? habits.map((h) => (h.id === habit.id ? habit : h)) : [...habits, habit] }, { habits: [habit.id] })
+}
+
+export function addHabits(list: Habit[]) {
+  edit({ ...state.data, habits: [...state.data.habits, ...list] }, { habits: list.map((h) => h.id) })
 }
 
 export function deleteHabit(id: string) {

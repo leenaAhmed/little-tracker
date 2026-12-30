@@ -49,5 +49,18 @@ const starter: [string, string, string, GroupId, Goal][] = [
   ['mama', 'Out with Mama', 'heart', 'out', { period: 'month', target: 2 }],
 ]
 
-export const starterHabits = (from: Day): Habit[] =>
-  starter.map(([id, name, icon, group, goal]) => ({ id, name, icon, group, spans: [{ ...goal, from }] }))
+const more: typeof starter = [
+  ['read', 'Read a book', 'book', 'learning', { period: 'day', target: 1, minutes: 15 }],
+  ['water', 'Drink enough water', 'water', 'care', { period: 'day', target: 1 }],
+  ['walk', 'Go for a walk', 'walk', 'care', { period: 'week', target: 3, minutes: 30 }],
+  ['family', 'Call family', 'phone', 'out', { period: 'week', target: 1 }],
+]
+
+const build = (list: typeof starter, from: Day): Habit[] =>
+  list.map(([id, name, icon, group, goal]) => ({ id, name, icon, group, spans: [{ ...goal, from }] }))
+
+/** Suggestions for someone setting up. Nobody gets these unless they pick them. */
+export const habitIdeas = (from: Day) => build([...starter, ...more], from)
+
+/** The set behind the sample data. */
+export const starterHabits = (from: Day) => build(starter, from)
