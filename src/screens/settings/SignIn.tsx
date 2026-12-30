@@ -11,8 +11,8 @@ const ERRORS: Record<string, string> = {
   signup_disabled: 'New accounts are closed.',
 }
 
-export function SignIn({ done }: { done: () => void }) {
-  const [creating, setCreating] = useState(false)
+export function SignIn({ startCreating = false, done }: { startCreating?: boolean; done: () => void }) {
+  const [creating, setCreating] = useState(startCreating)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)

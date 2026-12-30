@@ -43,3 +43,8 @@
 [aria-checked='true'] .tick, [aria-pressed='true'] .tick { background: var(--green); border-color: var(--green); color: #fff; }
 .tick-area:active .tick { transform: scale(0.85); }
 .paused .habit { opacity: 0.75; }
+
+/* Suggesting an account */
+.account-card { display: grid; gap: 0.5rem; background: var(--mint); border-radius: 1.5rem; padding: 1.125rem 1.25rem 0.75rem; }
+.account-card div { display: flex; align-items: center; gap: 1.25rem; margin-top: 0.25rem; }
+.account-card .primary { padding: 0 1.125rem; }

@@ -7,6 +7,7 @@ import { addDays, format, periodOf } from '../../domain/dates'
 import { countDone, isDone, spanAt } from '../../domain/progress'
 import type { Day, Period } from '../../domain/types'
 import { HabitSheet } from '../habit/HabitSheet'
+import { AccountCard } from './AccountCard'
 import { DailySteps } from './DailySteps'
 import { DayStrip } from './DayStrip'
 import { FirstSteps } from './FirstSteps'
@@ -19,6 +20,7 @@ interface Props {
   openDay: (d: Day) => void
   openHabit: (id: string) => void
   openSettings: () => void
+  openSignIn: (creating: boolean) => void
 }
 
 const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
@@ -27,8 +29,8 @@ const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
   { period: 'month', title: 'This month', pastTitle: 'That month' },
 ]
 
-export function Today({ today, day, openDay, openHabit, openSettings }: Props) {
-  const { data, user } = useLittle()
+export function Today({ today, day, openDay, openHabit, openSettings, openSignIn }: Props) {
+  const { data } = useLittle()
   const { habits, logs } = data
   const shared = useSharedIds()
   const [adding, setAdding] = useState(false)
@@ -55,7 +57,6 @@ export function Today({ today, day, openDay, openHabit, openSettings }: Props) {
       {day < addDays(today, -6) && <button className="link" onClick={() => openDay(today)}>Back to today</button>}
       {daily.length > 0 && <DailySteps done={daily.filter((h) => isDone(logs, h.id, day)).length} total={daily.length} />}
       {active.length === 0 && <p className="empty">No habits on this day. Add one from the Habits tab.</p>}
-      {!user && <button className="link" onClick={openSettings}>Sign in to save your steps and get reminders</button>}
 
       {SECTIONS.map(({ period, title, pastTitle }) => {
         const list = active.filter((h) => spanAt(h, day)!.period === period)
@@ -89,6 +90,7 @@ export function Today({ today, day, openDay, openHabit, openSettings }: Props) {
         )
       })}
 
+      <AccountCard today={today} openSignIn={openSignIn} />
       {adding && <HabitSheet today={today} close={() => setAdding(false)} />}
     </>
   )

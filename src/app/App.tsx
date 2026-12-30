@@ -17,7 +17,8 @@ import { useToday } from './useToday'
 /** What is on screen. A missing day means today, so the screen moves on by itself at midnight. */
 type View =
   | { at: 'today'; day?: Day }
-  | { at: Exclude<TabName, 'today'> | 'settings' }
+  | { at: Exclude<TabName, 'today'> }
+  | { at: 'settings'; creating?: boolean }
   | { at: 'habit'; id: string; from: 'today'; day?: Day }
   | { at: 'habit'; id: string; from: 'habits'; day?: undefined }
 
@@ -56,13 +57,14 @@ export function App() {
             openDay={openDay}
             openHabit={(id) => setView({ at: 'habit', id, from: 'today', day: day === today ? undefined : day })}
             openSettings={openSettings}
+            openSignIn={(creating) => setView({ at: 'settings', creating })}
           />
         )}
         {at === 'month' && <Month today={today} openDay={openDay} />}
         {at === 'highlights' && <Highlights today={today} />}
         {at === 'groups' && <Groups today={today} openSettings={openSettings} skipInvite={isNew ? () => setView({ at: 'today' }) : undefined} />}
         {at === 'habits' && <Habits today={today} openHabit={(id) => setView({ at: 'habit', id, from: 'habits' })} />}
-        {at === 'settings' && <Settings back={() => setView({ at: isNew && inviteCode() ? 'groups' : 'today' })} signedIn={() => inviteCode() && setView({ at: 'groups' })} />}
+        {at === 'settings' && <Settings creating={view.at === 'settings' && view.creating} back={() => setView({ at: isNew && inviteCode() ? 'groups' : 'today' })} signedIn={() => inviteCode() && setView({ at: 'groups' })} />}
         {at === 'habit' && habit && view.at === 'habit' && (
           <HabitDetails
             habit={habit}

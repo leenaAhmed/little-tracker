@@ -6,7 +6,14 @@ import { signOut, sync } from '../../data/sync'
 import { PushSettings } from './PushSettings'
 import { SignIn } from './SignIn'
 
-export function Settings({ back, signedIn }: { back: () => void; signedIn: () => void }) {
+interface Props {
+  /** Opens on making an account instead of signing in. */
+  creating?: boolean
+  back: () => void
+  signedIn: () => void
+}
+
+export function Settings({ creating, back, signedIn }: Props) {
   const { user, status, pending } = useLittle()
   const [problem, setProblem] = useState('')
   const [leaving, setLeaving] = useState(false)
@@ -45,7 +52,7 @@ export function Settings({ back, signedIn }: { back: () => void; signedIn: () =>
           </section>
         </>
       ) : (
-        <SignIn done={signedIn} />
+        <SignIn startCreating={creating} done={signedIn} />
       )}
     </>
   )
