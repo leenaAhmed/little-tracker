@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { allTime, monthSummary } from './summary'
+import { monthSummary } from './summary'
 import type { AppData, Habit } from './types'
 
 const habit = (id: string, period: 'day' | 'week'): Habit => ({ id, name: id, icon: 'book', group: 'learning', spans: [{ from: '2026-11-01', period, target: 1 }] })
@@ -15,9 +15,4 @@ it('sums up a month', () => {
   expect(m.days.slice(0, 6)).toEqual([4, 2, 1, 0, 2, null])
   expect(m.days).toHaveLength(31)
   expect(m.habits.map((h) => [h.habit.id, h.times])).toEqual([['read', 2], ['skin', 2], ['gym', 1]])
-})
-
-it('counts a streak across months for all time', () => {
-  expect(allTime(data, '2026-12-05')).toEqual({ steps: 7, activeDays: 6, streak: 4 })
-  expect(allTime({ ...data, logs: {} }, '2026-12-05')).toEqual({ steps: 0, activeDays: 0, streak: 0 })
 })

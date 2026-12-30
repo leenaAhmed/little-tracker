@@ -11,6 +11,24 @@
   --mint: #e5f0ec;
   --sand: #f3ecdf;
   --red: #a0444e;
+  /* Text on green or red. */
+  --on: #fff;
+  /* Quiet buttons and tags; the chosen part of a switcher. */
+  --fill: #efebe2;
+  --raised: #ffffff;
+  /* A row that is done or picked. */
+  --done: #f3f8f6;
+  --pale: #a9cdc2;
+  --ring: #cfcabe;
+  --off: #aeb0a6;
+  --axis: #d9d4c8;
+  --tab: #cfe4dc;
+  --dot: #fff;
+  /* A day from nothing to almost everything. */
+  --l0: #efece4;
+  --l1: #dbeae5;
+  --l2: #b3d3c9;
+  --l3: #86b8a9;
   --tint: var(--mint);
   --deep: var(--green);
   font-family: 'Nunito Variable', 'Baloo Bhaijaan 2 Variable', system-ui, sans-serif;
@@ -25,6 +43,42 @@
 .g-health { --tint: #f6e8e4; --deep: #95503f; }
 .g-people { --tint: #f5eedf; --deep: #80652c; }
 .g-life { --tint: #e9ebea; --deep: #55605f; }
+
+/* Set on <html> by data/theme.ts. A deep warm green rather than black. */
+[data-theme='dark'] {
+  --bg: #17201d;
+  --card: #202b27;
+  --ink: #ecefe9;
+  --soft: #a6b3ad;
+  --line: #313e39;
+  --track: #38463f;
+  --green: #8ccab8;
+  --mid: #5da590;
+  --mint: #27423b;
+  --sand: #342f24;
+  --red: #eaa0a6;
+  --on: #14231e;
+  --fill: #2c3934;
+  --raised: #475a52;
+  --done: #22332d;
+  --pale: #3f6b5f;
+  --ring: #5a6a63;
+  --off: #5a6a63;
+  --axis: #46554e;
+  --tab: #2f5147;
+  --dot: #544d3c;
+  --l0: #29342f;
+  --l1: #29433b;
+  --l2: #33594f;
+  --l3: #3e7365;
+  color-scheme: dark;
+}
+[data-theme='dark'] .g-faith { --tint: #27423b; --deep: #8ccab8; }
+[data-theme='dark'] .g-learning { --tint: #28384d; --deep: #a6c2e8; }
+[data-theme='dark'] .g-care { --tint: #37314b; --deep: #c5b7e8; }
+[data-theme='dark'] .g-health { --tint: #48312b; --deep: #ecae9d; }
+[data-theme='dark'] .g-people { --tint: #413720; --deep: #e0c589; }
+[data-theme='dark'] .g-life { --tint: #343e3c; --deep: #b7c3c0; }
 
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100dvh; -webkit-tap-highlight-color: transparent; }
@@ -55,5 +109,5 @@ section > h2 { margin-bottom: 0.625rem; }
 .link { min-height: 2.75rem; font-weight: 700; color: var(--green); justify-self: start; }
 .strong { font-weight: 850; }
 .round { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--card); display: grid; place-items: center; }
-.primary { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 1.125rem 0 0.875rem; border-radius: 2rem; background: var(--green); color: #fff; font-weight: 750; }
+.primary { display: flex; align-items: center; gap: 0.375rem; min-height: 2.75rem; padding: 0 1.125rem 0 0.875rem; border-radius: 2rem; background: var(--green); color: var(--on); font-weight: 750; }
 .primary .icon { width: 1.125rem; height: 1.125rem; }

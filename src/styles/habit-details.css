@@ -9,8 +9,8 @@
 .identity p { display: flex; gap: 0.5rem; }
 .tag { padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 700; background: var(--tint); color: var(--deep); }
 .tag.done { background: var(--mint); color: var(--green); }
-.tag.plain { background: #efebe2; color: var(--soft); }
-.complete { min-height: 3.375rem; border-radius: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 750; background: var(--green); color: #fff; transition: background 0.2s; }
+.tag.plain { background: var(--fill); color: var(--soft); }
+.complete { min-height: 3.375rem; border-radius: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 750; background: var(--green); color: var(--on); transition: background 0.2s; }
 .complete[aria-pressed='true'] { background: var(--mint); color: var(--green); }
 .complete .icon { width: 1.25rem; }
 .rows div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.875rem 1rem; }

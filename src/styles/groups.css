@@ -2,7 +2,7 @@
 .group-card { width: 100%; display: flex; align-items: center; gap: 0.875rem; padding: 1rem; text-align: start; }
 .group-card .icon { width: 1.125rem; color: var(--soft); }
 .faces { display: flex; }
-.face { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.9375rem; flex: none; background: #efebe2; color: var(--soft); }
+.face { width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.9375rem; flex: none; background: var(--fill); color: var(--soft); }
 .face.me { background: var(--mint); color: var(--green); }
 .faces .face { box-shadow: 0 0 0 2px var(--card); }
 .faces .face + .face { margin-inline-start: -0.625rem; }

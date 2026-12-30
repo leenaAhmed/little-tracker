@@ -49,7 +49,6 @@ export function PushSettings({ userId }: { userId: string }) {
   if (!pushSupported()) {
     return (
       <section className="panel stack">
-        <h2>Reminders</h2>
         <p>On iPhone, reminders work from the Home Screen. In Safari, tap Share, then Add to Home Screen, and open Little from there.</p>
       </section>
     )
@@ -57,7 +56,6 @@ export function PushSettings({ userId }: { userId: string }) {
 
   return (
     <section className="panel stack">
-      <h2>Reminders</h2>
       {on === false && (
         <>
           <p>A little push, in Egyptian, when you still have steps left.</p>

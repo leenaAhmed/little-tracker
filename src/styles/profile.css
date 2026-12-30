@@ -2,20 +2,17 @@
 .me-row { display: flex; align-items: flex-end; gap: 0.875rem; }
 .me-row label { flex: 1; min-width: 0; font-weight: 750; font-size: 0.9375rem; }
 .me-row .face { width: 3.125rem; height: 3.125rem; font-size: 1.375rem; }
-.sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; text-align: center; }
-.sums div { display: grid; }
-.sums b { font-size: 1.75rem; font-weight: 850; line-height: 1.2; color: var(--green); }
 .back { display: flex; align-items: center; gap: 0.75rem; }
 .stack { display: grid; gap: 0.75rem; }
 .wide { justify-content: center; width: 100%; min-height: 3.125rem; padding: 0 1rem; }
 .center { justify-self: center; }
-.soft { min-height: 2.75rem; border-radius: 1rem; background: #efebe2; font-weight: 750; }
+.soft { min-height: 2.75rem; border-radius: 1rem; background: var(--fill); font-weight: 750; }
 .problem { font-weight: 700; color: var(--red); }
 .time-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3.125rem; }
 .time-row input[type='time'] { width: auto; flex: none; margin: 0; padding: 0 0.625rem; height: 2.75rem; }
 .switch { display: flex; align-items: center; gap: 0.75rem; cursor: pointer; }
 .switch span { display: grid; }
-.switch input { appearance: none; flex: none; margin: 0; width: 3rem; height: 1.875rem; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at 0.9375rem, #fff 0.6875rem, transparent 0.75rem) #aeb0a6; cursor: pointer; }
+.switch input { appearance: none; flex: none; margin: 0; width: 3rem; height: 1.875rem; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at 0.9375rem, #fff 0.6875rem, transparent 0.75rem) var(--off); cursor: pointer; }
 .switch input:checked { background: radial-gradient(circle at 2.0625rem, #fff 0.6875rem, transparent 0.75rem) var(--mid); }
 
 @media (prefers-reduced-motion: reduce) {

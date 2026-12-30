@@ -3,5 +3,5 @@
 .tabs button { flex: 1; max-width: 7.5rem; min-height: 3.25rem; display: grid; justify-items: center; align-content: center; gap: 0.1875rem; font-size: 0.75rem; font-weight: 650; color: var(--soft); }
 .tabs svg { width: 1.5rem; height: 1.5rem; stroke-width: 1.9; transition: transform 0.15s; }
 .tabs [aria-current] { color: var(--green); font-weight: 800; }
-.tabs [aria-current] svg { fill: #cfe4dc; }
+.tabs [aria-current] svg { fill: var(--tab); }
 .tabs button:active svg { transform: scale(0.88); }

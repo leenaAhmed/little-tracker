@@ -19,6 +19,7 @@ export function ShareSheet({ month, today, close }: { month: Day; today: Day; cl
   const [habits, setHabits] = useState<string[]>([])
   const [file, setFile] = useState<File | null>(null)
   const [problem, setProblem] = useState('')
+  const [editing, setEditing] = useState(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const title = format(month, { month: 'long' })
 
@@ -63,25 +64,31 @@ export function ShareSheet({ month, today, close }: { month: Day; today: Day; cl
   const pick = (id: string) => setHabits(habits.includes(id) ? habits.filter((h) => h !== id) : [...habits, id])
 
   return (
-    <Sheet title={`Share ${title}`} action={!file || canShare ? 'Share' : 'Save'} disabled={!file} submit={submit} close={close}>
+    <Sheet title={title} submit={submit} close={close}>
       <canvas ref={canvas} className="share-card" width={WIDTH} height={HEIGHT} role="img" aria-label={`Your ${title}: ${summary.steps} steps on ${summary.activeDays} days`} />
       {problem && <p className="problem" role="alert">{problem}</p>}
-      {summary.ratio !== null && <Switch label="Show my score" checked={score} onChange={setScore} />}
-      {name && <Switch label="Show my name" checked={withName} onChange={setWithName} />}
-      <fieldset>
-        <legend>Name some habits</legend>
-        <p className="hint">Only the ones you pick appear, up to {MAX_HABITS}.</p>
-        <div className="chips share-habits">
-          {summary.habits.map(({ habit, times: n }) => {
-            const on = habits.includes(habit.id)
-            return (
-              <button key={habit.id} type="button" aria-pressed={on} disabled={!on && habits.length >= MAX_HABITS} aria-label={`${habit.name}, ${times(n)}`} onClick={() => pick(habit.id)}>
-                <span dir="auto">{habit.name}</span>
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
+      <button className="primary wide" disabled={!file}>{!file || canShare ? 'Share' : 'Save picture'}</button>
+      {!editing && <button type="button" className="link center" onClick={() => setEditing(true)}>Change what shows</button>}
+      {editing && (
+        <>
+          {summary.ratio !== null && <Switch label="Show my score" checked={score} onChange={setScore} />}
+          {name && <Switch label="Show my name" checked={withName} onChange={setWithName} />}
+          <fieldset>
+            <legend>Name some habits</legend>
+            <p className="hint">Only the ones you pick appear, up to {MAX_HABITS}.</p>
+            <div className="chips share-habits">
+              {summary.habits.map(({ habit, times: n }) => {
+                const on = habits.includes(habit.id)
+                return (
+                  <button key={habit.id} type="button" aria-pressed={on} disabled={!on && habits.length >= MAX_HABITS} aria-label={`${habit.name}, ${times(n)}`} onClick={() => pick(habit.id)}>
+                    <span dir="auto">{habit.name}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        </>
+      )}
     </Sheet>
   )
 }

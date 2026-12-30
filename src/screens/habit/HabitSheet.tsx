@@ -85,7 +85,7 @@ export function HabitSheet({ habit, today, close }: Props) {
             <Stepper label={period === 'week' ? 'Days a week' : 'Times a month'} value={target} min={1} max={max} step={1} onChange={setTarget} />
           )}
           <Stepper label="Minutes each time" value={minutes} min={0} max={240} step={5} empty="Not set" onChange={setMinutes} />
-          <TimeRow label="Remind me" hint="Needs reminders on in your profile" value={remindAt} fallback="19:00" onChange={setRemindAt} />
+          <TimeRow label="Remind me" hint="Needs reminders on, from the bell in Today" value={remindAt} fallback="19:00" onChange={setRemindAt} />
           {habit && <p className="hint">A new goal starts today. Past days keep the old one.</p>}
         </>
       )}

@@ -1,4 +1,3 @@
-import { UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Icon } from '../../components/Icon'
 import { toggle } from '../../data/actions'
@@ -20,7 +19,7 @@ interface Props {
   day: Day
   openDay: (d: Day) => void
   openHabit: (id: string) => void
-  openProfile: () => void
+  openReminders: () => void
   openSignIn: (how: 'existing' | 'new') => void
 }
 
@@ -30,7 +29,7 @@ const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
   { period: 'month', title: 'This month', pastTitle: 'That month' },
 ]
 
-export function Today({ today, day, openDay, openHabit, openProfile, openSignIn }: Props) {
+export function Today({ today, day, openDay, openHabit, openReminders, openSignIn }: Props) {
   const { data } = useLittle()
   const { habits, logs } = data
   const shared = useSharedIds()
@@ -49,7 +48,7 @@ export function Today({ today, day, openDay, openHabit, openProfile, openSignIn 
           <p>{format(day, { weekday: day === today ? 'long' : undefined, day: 'numeric', month: 'long' })}</p>
         </div>
         <div className="actions">
-          <button className="round" aria-label="Profile" onClick={openProfile}><UserRound className="icon" /></button>
+          <button className="round" aria-label="Reminders" onClick={openReminders}><Icon name="bell" /></button>
           <button className="round" aria-label="Add habit" onClick={() => setAdding(true)}><Icon name="plus" /></button>
         </div>
       </header>

@@ -1,5 +1,5 @@
 /* Sharing a month */
-.share-card { display: block; height: min(27rem, 52dvh); width: auto; max-width: 100%; margin: 0 auto; border-radius: 1.25rem; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(38 51 47 / 0.1); }
+.share-card { display: block; height: min(34rem, 62dvh); width: auto; max-width: 100%; margin: 0 auto; border-radius: 1.25rem; box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgb(38 51 47 / 0.1); }
 .share-habits { margin-top: 0.625rem; }
-.share-habits button { background: #efebe2; max-width: 100%; overflow-wrap: anywhere; }
+.share-habits button { background: var(--fill); max-width: 100%; overflow-wrap: anywhere; }
 .share-habits [aria-pressed='true'] { background: var(--mint); }

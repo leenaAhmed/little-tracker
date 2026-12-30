@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BackHeader } from '../components/BackHeader'
 import { HabitIcon } from '../components/HabitIcon'
 import { percent, times } from '../components/format'
 import { useLittle } from '../data/store'
@@ -9,7 +10,7 @@ import type { Day } from '../domain/types'
 
 const monthName = (d: Day) => format(d, { month: 'long' })
 
-export function Highlights({ today }: { today: Day }) {
+export function Highlights({ today, back }: { today: Day; back: () => void }) {
   const { data } = useLittle()
   const h = highlights(data, today)
   const [picked, setPicked] = useState(h.months.length - 1)
@@ -18,12 +19,9 @@ export function Highlights({ today }: { today: Day }) {
 
   return (
     <>
-      <header className="top">
-        <h1>Highlights</h1>
-        <p>{format(h.months[0].month, { month: 'long', year: 'numeric' })} to {format(today, { month: 'long', year: 'numeric' })}</p>
-      </header>
-
+      <BackHeader title="Highlights" back={back} />
       <section className="hero">
+        <p>{format(h.months[0].month, { month: 'long', year: 'numeric' })} to {format(today, { month: 'long', year: 'numeric' })}</p>
         <strong>{h.times.toLocaleString('en')}</strong>
         <p>{h.times === 1 ? 'small step' : 'small steps'} on {h.activeDays} {h.activeDays === 1 ? 'day' : 'days'}</p>
         {h.minutes > 0 && <p>{hours < 1 ? `${h.minutes} minutes` : `${Math.round(hours)} ${Math.round(hours) === 1 ? 'hour' : 'hours'}`} on habits with a set time</p>}

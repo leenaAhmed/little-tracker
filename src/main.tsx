@@ -6,7 +6,9 @@ import { App } from './app/App'
 import { startGroups } from './data/groups'
 import { captureInvite } from './data/invite'
 import { startSync } from './data/sync'
+import { startTheme } from './data/theme'
 
+startTheme()
 captureInvite()
 startSync()
 startGroups()

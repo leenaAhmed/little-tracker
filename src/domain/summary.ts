@@ -40,11 +40,6 @@ function totals({ habits, logs }: AppData, from: Day, to: Day): Totals {
   }
 }
 
-export function allTime(data: AppData, today: Day): Totals {
-  const first = Object.keys(data.logs).filter((d) => data.logs[d].length).sort()[0]
-  return first ? totals(data, first, today) : { steps: 0, activeDays: 0, streak: 0 }
-}
-
 export function monthSummary(data: AppData, month: Day, today: Day): MonthSummary {
   const { habits, logs } = data
   const last = monthEnd(month)

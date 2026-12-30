@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 interface Props {
   title: string
-  action: string
+  /** Left out when the form has its own button. */
+  action?: string
   disabled?: boolean
   submit: () => void
   close: () => void
@@ -24,7 +25,7 @@ export function Sheet({ title, action, disabled, submit, close, children }: Prop
         <header>
           <button type="button" className="link" onClick={close}>Cancel</button>
           <h2 id="sheet-title">{title}</h2>
-          <button className="link strong" disabled={disabled}>{action}</button>
+          {action && <button className="link strong" disabled={disabled}>{action}</button>}
         </header>
         {children}
       </form>
