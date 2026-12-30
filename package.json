@@ -12,6 +12,7 @@
     "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
+    "@fontsource-variable/baloo-bhaijaan-2": "^6.0.2",
     "@fontsource-variable/nunito": "^6.0.2",
     "@supabase/supabase-js": "^2.109.0",
     "lucide-react": "^1.97.0",

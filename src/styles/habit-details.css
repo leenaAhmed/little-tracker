@@ -5,7 +5,7 @@
 .identity { display: grid; justify-items: center; gap: 0.625rem; text-align: center; }
 .identity .tile { width: 4.25rem; height: 4.25rem; border-radius: 1.25rem; }
 .identity .tile svg { width: 2rem; height: 2rem; }
-.identity h1 { font-size: 1.75rem; overflow-wrap: anywhere; }
+.identity h1 { text-align: center; font-size: 1.75rem; overflow-wrap: anywhere; }
 .identity p { display: flex; gap: 0.5rem; }
 .tag { padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 700; background: var(--tint); color: var(--deep); }
 .tag.done { background: var(--mint); color: var(--green); }

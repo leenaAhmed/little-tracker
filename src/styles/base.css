@@ -13,7 +13,7 @@
   --red: #a0444e;
   --tint: var(--mint);
   --deep: var(--green);
-  font-family: 'Nunito Variable', system-ui, sans-serif;
+  font-family: 'Nunito Variable', 'Baloo Bhaijaan 2 Variable', system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);
   color-scheme: light;

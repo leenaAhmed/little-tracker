@@ -1,5 +1,6 @@
 /* Order matters: later files refine earlier ones. */
 @import './base.css';
+@import './arabic.css';
 @import './tab-bar.css';
 @import './today.css';
 @import './month.css';

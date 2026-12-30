@@ -67,9 +67,12 @@ export async function loadGroups() {
 /** Monthly habits don't fit a weekly challenge. */
 export const canShare = (h: Habit) => currentGoal(h).period !== 'month'
 
+/** The server keeps shared names to 40 characters. */
+const shortName = (name: string) => (name.length > 40 ? `${name.slice(0, 39).trimEnd()}…` : name)
+
 const toShared = (h: Habit) => {
   const { period, target, minutes } = currentGoal(h)
-  return { key: h.id, name: h.name, icon: h.icon, category: h.group, period, target, minutes: minutes ?? null }
+  return { key: h.id, name: shortName(h.name), icon: h.icon, category: h.group, period, target, minutes: minutes ?? null }
 }
 
 export async function createGroup(name: string, myName: string, habits: Habit[]): Promise<string> {
