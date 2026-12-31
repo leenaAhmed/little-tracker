@@ -12,6 +12,7 @@ import { DailySteps } from './DailySteps'
 import { DayStrip } from './DayStrip'
 import { FirstSteps } from './FirstSteps'
 import { HabitRow } from './HabitRow'
+import { RemindersCard } from './RemindersCard'
 
 interface Props {
   today: Day
@@ -53,6 +54,7 @@ export function Today({ today, day, openDay, openHabit, openReminders, openSignI
         </div>
       </header>
 
+      <RemindersCard />
       <DayStrip data={data} today={today} day={day} openDay={openDay} />
       {day < addDays(today, -6) && <button className="link" onClick={() => openDay(today)}>Back to today</button>}
       {daily.length > 0 && <DailySteps done={daily.filter((h) => isDone(logs, h.id, day)).length} total={daily.length} />}

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { IconPicker } from './IconPicker'
-import { PauseOrDelete } from './PauseOrDelete'
 import { SpeakSheet } from './SpeakSheet'
 import { Mic } from 'lucide-react'
 import { Sheet } from '../../components/Sheet'
@@ -95,8 +94,6 @@ export function HabitSheet({ habit, today, close }: Props) {
           {habit && <p className="hint">A new goal starts today. Past days keep the old one.</p>}
         </>
       )}
-
-      {habit && <PauseOrDelete habit={habit} today={today} close={close} />}
     </Sheet>
   )
 }

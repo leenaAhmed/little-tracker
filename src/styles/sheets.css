@@ -42,3 +42,9 @@ input::placeholder, textarea::placeholder { color: var(--soft); }
 .confirm { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
 .confirm p { grid-column: 1 / -1; font-weight: 700; }
 .confirm .danger { background: var(--red); color: var(--on); }
+.listen { display: grid; justify-items: center; gap: 0.625rem; }
+.listen .segments { width: 100%; }
+.mic { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--green); color: var(--on); }
+.mic svg { width: 1.75rem; height: 1.75rem; }
+.mic.on { animation: hearing 1.6s ease-in-out infinite; }
+@keyframes hearing { 50% { box-shadow: 0 0 0 0.75rem var(--mint); } }

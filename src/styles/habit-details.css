@@ -10,14 +10,12 @@
 .tag { padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.875rem; font-weight: 700; background: var(--tint); color: var(--deep); }
 .tag.done { background: var(--mint); color: var(--green); }
 .tag.plain { background: var(--fill); color: var(--soft); }
-.complete { min-height: 4rem; padding: 0 1rem 0 1.25rem; border-radius: 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 750; font-size: 1.0625rem; background: var(--card); cursor: pointer; transition: background 0.25s, color 0.25s; }
-.complete:has(:checked) { background: var(--mint); color: var(--green); }
-.complete input { appearance: none; flex: none; position: relative; margin: 0; padding: 0; border: 0; width: 4rem; height: 2.375rem; border-radius: 1.25rem; background: var(--off); cursor: pointer; transition: background 0.25s; }
-.complete input:checked { background: var(--mid); }
-.complete input::before { content: ''; position: absolute; top: 0.1875rem; left: 0.1875rem; width: 2rem; height: 2rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.6, 1); }
-.complete input:checked::before { transform: translateX(1.625rem); }
-.complete input::after { content: ''; position: absolute; top: 0.6875rem; left: 2.375rem; width: 0.5rem; height: 0.8125rem; border: solid var(--mid); border-width: 0 3px 3px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s 0.12s; }
-.complete input:checked::after { transform: rotate(45deg) scale(1); }
+.done-switch { appearance: none; position: relative; margin: 0.5rem 0 0; padding: 0; border: 0; width: 5rem; height: 2.875rem; border-radius: 1.5rem; background: var(--off); cursor: pointer; transition: background 0.25s; }
+.done-switch:checked { background: var(--mid); }
+.done-switch::before { content: ''; position: absolute; top: 0.1875rem; left: 0.1875rem; width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.6, 1); }
+.done-switch:checked::before { transform: translateX(2.125rem); }
+.done-switch::after { content: ''; position: absolute; top: 0.8125rem; left: 3.25rem; width: 0.625rem; height: 1rem; border: solid var(--mid); border-width: 0 3px 3px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s 0.12s; }
+.done-switch:checked::after { transform: rotate(45deg) scale(1); }
 .rows div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.875rem 1rem; }
 .rows div + div { border-top: 1px solid var(--line); }
 .rows dt { color: var(--soft); font-weight: 600; }

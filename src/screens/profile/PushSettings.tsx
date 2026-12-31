@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Switch } from '../../components/Switch'
 import { TimeRow } from '../../components/TimeRow'
+import { sayNoToReminders } from '../../data/dismissed'
 import { DEFAULTS, isPushOn, loadReminders, pushSupported, saveReminders, sendTest, turnOffPush, turnOnPush, type Reminders } from '../../data/push'
 
 /** How the messages address the reader. */
@@ -81,7 +82,7 @@ export function PushSettings({ userId }: { userId: string }) {
           <VoiceChoice value={times.voice} onChange={(voice) => change({ ...times, voice })} />
           <p className="hint">Nothing is sent when you're done. Set a time for one habit from the Habits tab.</p>
           <button className="soft" disabled={busy} onClick={() => attempt(async () => ((await sendTest()) ? 'Sent. It should show up in a few seconds.' : "It couldn't be sent. Turn reminders off and on again."))}>Send me a test</button>
-          <button className="soft" disabled={busy} onClick={() => attempt(async () => { await turnOffPush(); setOn(false); return '' })}>Turn off on this phone</button>
+          <button className="soft" disabled={busy} onClick={() => attempt(async () => { await turnOffPush(); sayNoToReminders(); setOn(false); return '' })}>Turn off on this phone</button>
         </>
       )}
       {note && <p className="problem" role="alert">{note}</p>}

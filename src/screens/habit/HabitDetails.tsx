@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { HabitIcon } from '../../components/HabitIcon'
 import { DayNote } from './DayNote'
 import { HabitSheet } from './HabitSheet'
+import { PauseOrDelete } from './PauseOrDelete'
 import { Icon } from '../../components/Icon'
 import { frequencyText, percent } from '../../components/format'
 import { toggle } from '../../data/actions'
@@ -46,16 +47,12 @@ export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
         <h1 dir="auto">{habit.name}</h1>
         <p>
           <span className="tag">{CATEGORIES.find((c) => c.id === categoryOf(habit))!.name}</span>
-          {paused ? <span className="tag plain">Paused</span> : done && <span className="tag done">Done {when}</span>}
+          {paused ? <span className="tag plain">Paused</span>
+            : done ? <span className="tag done">Done {when}</span>
+            : day !== today && <span className="tag plain">{format(day, { day: 'numeric', month: 'short' })}</span>}
         </p>
+        {active && <input className="done-switch" type="checkbox" role="switch" aria-label={`Done ${when}`} checked={done} onChange={() => toggle(habit.id, day)} />}
       </section>
-
-      {active && (
-        <label className="complete">
-          <span>{done ? `Done ${when}` : `Mark as done${day === today ? '' : ` ${when}`}`}</span>
-          <input type="checkbox" role="switch" checked={done} onChange={() => toggle(habit.id, day)} />
-        </label>
-      )}
 
       <section>
         <div className="section-head"><h2>Progress</h2></div>
@@ -86,6 +83,7 @@ export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
       </section>
 
       {active && <DayNote habit={habit} today={today} day={day} />}
+      <PauseOrDelete habit={habit} today={today} />
       {editing && <HabitSheet habit={habit} today={today} close={() => setEditing(false)} />}
     </>
   )

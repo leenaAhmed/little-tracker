@@ -10,8 +10,7 @@ export function chime() {
   if (!soundOn() || !('AudioContext' in window)) return
   try {
     // Plays over music or Quran instead of stopping it, and respects the silent switch.
-    const session = (navigator as { audioSession?: { type: string } }).audioSession
-    if (session) session.type = 'ambient'
+    mixing('ambient')
     audio ??= new AudioContext()
     // iPhone pauses it when the app goes to the background.
     if (audio.state !== 'running') void audio.resume().catch(() => {})
@@ -21,6 +20,18 @@ export function chime() {
     // A missing sound must never stop the step from being saved.
     console.warn(e)
   }
+}
+
+const mixing = (type: 'ambient' | 'auto') => {
+  const session = (navigator as { audioSession?: { type: string } }).audioSession
+  if (session) session.type = type
+}
+
+/** Lets go of the sound before the microphone opens: iPhone may hear nothing while a page holds it. */
+export function quiet() {
+  mixing('auto')
+  void audio?.close().catch(() => {})
+  audio = undefined
 }
 
 function note(ctx: AudioContext, pitch: number, delay: number) {
