@@ -4,6 +4,7 @@ import { quiet } from './sound.ts'
 interface Recognition {
   lang: string
   interimResults: boolean
+  continuous: boolean
   start: () => void
   stop: () => void
   abort: () => void
@@ -28,53 +29,93 @@ export const rememberLanguage = (l: SpokenLanguage) => localStorage.setItem(KEY,
 const code = (l: SpokenLanguage) => (l === 'en' ? 'en-US' : 'standalone' in navigator ? 'ar-SA' : 'ar-EG')
 
 /** Some iPhone versions open the microphone and then never answer. */
-const SILENCE = 9000
+const FIRST_WORD = 12_000
+/** Left open and forgotten. */
+const LAST_WORD = 45_000
+/** A phone that ends a turn this fast, again and again, won't listen any more. */
+const TOO_FAST = 400
 
 export type Problem = 'blocked' | 'nothing' | 'failed'
 
 /**
- * Listens to one sentence. onText gets everything heard so far, onEnd comes once.
+ * Listens until stopped. Phones end a turn at every pause, so each time a new one starts and adds to the text.
+ * onText gets everything heard so far, onEnd comes once.
  * Returns stop, which keeps what was heard, and cancel, after which nothing more is reported.
  */
 export function listen(language: SpokenLanguage, onText: (text: string) => void, onEnd: (problem?: Problem) => void) {
-  const recognition = new (maker()!)()
+  let turn: Recognition | undefined
   let over = false
-  let heard = false
+  let stopping = false
+  let fast = 0
+  /** Text of the turns that ended, and of the one going on. */
+  let kept = ''
+  let current = ''
+  let timer: ReturnType<typeof setTimeout>
+
   const finish = (problem?: Problem) => {
     if (over) return
     over = true
     clearTimeout(timer)
-    onEnd(heard ? undefined : problem)
+    turn?.abort()
+    onEnd(kept || current ? undefined : problem)
   }
-  const timer = setTimeout(() => {
-    if (heard) return
-    finish('nothing')
-    recognition.abort()
-  }, SILENCE)
+  const wait = (ms: number) => {
+    clearTimeout(timer)
+    timer = setTimeout(() => finish('nothing'), ms)
+  }
 
-  recognition.lang = code(language)
-  recognition.interimResults = true
-  recognition.onresult = ({ results }) => {
-    if (over) return
-    heard = true
-    onText(Array.from(results, (r) => r[0].transcript.trim()).join(' '))
+  const next = () => {
+    const began = Date.now()
+    const recognition = new (maker()!)()
+    turn = recognition
+    recognition.lang = code(language)
+    recognition.interimResults = true
+    // Android repeats words when this is on.
+    recognition.continuous = !/android/i.test(navigator.userAgent)
+    recognition.onresult = ({ results }) => {
+      if (over || turn !== recognition) return
+      current = Array.from(results, (r) => r[0].transcript.trim()).join(' ')
+      if (!stopping) wait(LAST_WORD)
+      onText([kept, current].filter(Boolean).join(' '))
+    }
+    recognition.onerror = ({ error }) => {
+      if (turn !== recognition) return
+      if (error === 'not-allowed') finish('blocked')
+      // A pause: the end that follows starts the next turn.
+      else if (error !== 'no-speech' && error !== 'aborted') finish('failed')
+    }
+    recognition.onend = () => {
+      if (over || turn !== recognition) return
+      fast = current || Date.now() - began > TOO_FAST ? 0 : fast + 1
+      kept = [kept, current].filter(Boolean).join(' ')
+      current = ''
+      if (stopping) finish('nothing')
+      else if (fast > 2) finish('failed')
+      else next()
+    }
+    try {
+      recognition.start()
+    } catch (e) {
+      console.warn(e)
+      // Reported after this returns, like every other ending.
+      setTimeout(() => finish('failed'))
+    }
   }
-  recognition.onerror = ({ error }) => finish(error === 'not-allowed' ? 'blocked' : error === 'no-speech' ? 'nothing' : 'failed')
-  recognition.onend = () => finish('nothing')
+
   quiet()
-  try {
-    recognition.start()
-  } catch (e) {
-    console.warn(e)
-    // Reported after this returns, like every other ending.
-    setTimeout(() => finish('failed'))
-  }
+  wait(FIRST_WORD)
+  next()
   return {
-    stop: () => recognition.stop(),
+    stop: () => {
+      stopping = true
+      // The last words may still be on their way, but a phone that never answers must not keep the button on.
+      wait(1500)
+      turn?.stop()
+    },
     cancel: () => {
       over = true
       clearTimeout(timer)
-      recognition.abort()
+      turn?.abort()
     },
   }
 }

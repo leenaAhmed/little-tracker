@@ -19,6 +19,12 @@ it.each([
   ['جيم 3 مرات', ['جيم | 3/week | 0']],
   ['أعمل براكتس للإنجليش مثلا 4 أيام في الأسبوع وعايزة أعمل روتين بشرتي كل يوم', ['أعمل براكتس للإنجليش | 4/week | 0', 'أعمل روتين بشرتي | 1/day | 0']],
   ['عايز أصلي في المسجد كل يوم', ['أصلي في المسجد | 1/day | 0']],
+  ['انا عايز اقرا قران كل يوم وعايز اروح الجيم مرتين في الاسبوع', ['اقرا قران | 1/day | 0', 'اروح الجيم | 2/week | 0']],
+  ['كل يوم عايز قرآن و كنت عايزة رياضة عايزين مشي', ['قرآن | 1/day | 0', 'رياضة | 1/day | 0', 'مشي | 1/day | 0']],
+  ['أريد قراءة كتاب', ['قراءة كتاب | 1/day | 0']],
+  ['I want gym three times a week I want to read every day', ['Gym | 3/week | 0', 'Read | 1/day | 0']],
+  ["read a book and I want to walk and I'd like to sleep early", ['Read a book | 1/day | 0', 'Walk | 1/day | 0', 'Sleep early | 1/day | 0']],
+  ['i wanna call mom once a week and i need to tidy my room', ['Call mom | 1/week | 0', 'Tidy my room | 1/day | 0']],
   ['أكلم خالتي', ['أكلم خالتي | 1/day | 0']],
   ['I want to read a book every day for 20 minutes and go to the gym three times a week', ['Read a book | 1/day | 20', 'Go to the gym | 3/week | 0']],
   ['Study Spanish twice a week half an hour', ['Study Spanish | 2/week | 30']],
@@ -27,7 +33,7 @@ it.each([
 ])('reads "%s"', (text, expected) => expect(short(text)).toEqual(expected))
 
 it('finds nothing in an empty or goal-only sentence', () => {
-  for (const text of ['', '  ', 'كل يوم', 'عايزة', 'و', '3 مرات في الأسبوع', '،،']) expect(readSpoken(text)).toEqual([])
+  for (const text of ['', '  ', 'كل يوم', 'عايزة', 'انا عايز', 'I want', 'I want to', 'و', '3 مرات في الأسبوع', '،،']) expect(readSpoken(text)).toEqual([])
 })
 
 it('guesses a category and icon', () => {

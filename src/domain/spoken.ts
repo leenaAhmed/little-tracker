@@ -83,9 +83,13 @@ const KINDS: [RegExp, CategoryId, string][] = [
 
 /** Compared after plain(), so "مثلا" is written with ت. */
 const FILLER = /^(?:متلا|يعني|كمان|برضه|برضو|تقريبا|حوالي|بقي|please|also)$/
-/** A wish at the start of a habit, not part of its name. */
-const WISH = /^(?:(?:انا|و|i|and|then|بعدين|عاي?زه?|عاوزه?|نفسي|محتاجه?|حابه?|لازم|ناويه?|اني|ان)(?= |$)|(?:i(?:'d| would) like to|want to|need to|have to|to)(?= |$))/
-const STARTS_ANOTHER = /^(?:وبعدين|بعدين|و?عاي?زه?|و?عاوزه?|و?نفسي|then)$/
+/** "I want": says that a habit is coming, and is never part of its name. */
+const WANT = 'عاي?زه?|عايزين|عاوزه?|عاوزين|نفسي|محتاجه?|محتاجين|حابه?|حابب|حابين|لازم|ناوي|ناويه|اريد|ابغي|اود|ياريت'
+/** The words around it, dropped from the start of a name. */
+const WISH = new RegExp(
+  `^(?:(?:${WANT}|انا|احنا|كنت|بعدين|اني|ان|و|and|then|i|i'm|i'd|i'll|we|want|wanna|need|gonna|to)(?= |$)|(?:(?:would |'d )?(?:like|love)|have|going) to(?= |$)|would(?= like| love))`,
+)
+const STARTS_ANOTHER = new RegExp(`^(?:و?(?:${WANT}|بعدين)(?= |$)|then(?= |$)|i(?:'d| would|'m)? (?:also )?(?:want|wanna|need|like|love|going|gonna|have to)(?= |$))`)
 /** Words that start with و themselves: the letter isn't "and". */
 const OWN_W = /^(?:ورد|وقت|واجب|واجبات|وضوء|ورق|وصف|وصفات|وزن|وجبه|وجبات|والدي|والدتي)$/
 const LOOSE_END = /^(?:و|في|ف|ل|لمده|and|for|of)$/
@@ -149,7 +153,7 @@ function split(line: string): Part[] {
 
     const hasGoal = part.before !== undefined
     const and = joined || /^(?:و|and)$/.test(forms[i])
-    if (part.words.length && (STARTS_ANOTHER.test(forms[i]) || (hasGoal && and))) next()
+    if (part.words.length && (STARTS_ANOTHER.test(rest) || (hasGoal && and))) next()
     part.words.push(words[i])
     i++
   }

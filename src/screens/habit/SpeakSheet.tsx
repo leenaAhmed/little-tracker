@@ -81,7 +81,7 @@ export function SpeakSheet({ today, start, close }: Props) {
           <button type="button" className={listening ? 'mic on' : 'mic'} aria-label={listening ? 'Stop listening' : 'Talk'} onClick={() => (listening ? session.current?.stop() : talk())}>
             {listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}
           </button>
-          <b aria-live="polite">{listening ? 'Listening…' : text ? 'Tap to say more' : 'Tap to talk'}</b>
+          <b aria-live="polite">{listening ? 'Listening… tap when you’re done' : text ? 'Tap to say more' : 'Tap to talk'}</b>
           <div className="segments two" role="group" aria-label="Language">
             {LANGUAGES.map(({ id, label }) => (
               <button
