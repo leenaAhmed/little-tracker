@@ -51,10 +51,10 @@ export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
       </section>
 
       {active && (
-        <button className="complete" aria-pressed={done} onClick={() => toggle(habit.id, day)}>
-          <Icon name="check" />
-          {done ? `Done ${when}` : `Mark as done${day === today ? '' : ` ${when}`}`}
-        </button>
+        <label className="complete">
+          <span>{done ? `Done ${when}` : `Mark as done${day === today ? '' : ` ${when}`}`}</span>
+          <input type="checkbox" role="switch" checked={done} onChange={() => toggle(habit.id, day)} />
+        </label>
       )}
 
       <section>

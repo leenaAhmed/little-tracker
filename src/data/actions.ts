@@ -1,4 +1,5 @@
 import type { AppData, Day, Habit } from '../domain/types.ts'
+import { chime } from './sound.ts'
 import { getState, setState } from './store.ts'
 import { scheduleSync } from './sync.ts'
 
@@ -23,7 +24,9 @@ const without = <T>(map: Record<string, T> | undefined, key: string): Record<str
 export function toggle(id: string, day: Day) {
   const { logs } = getState().data
   const ids = logs[day] ?? []
-  edit({ logs: { ...logs, [day]: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id] } }, { days: [day] })
+  const done = ids.includes(id)
+  if (!done) chime()
+  edit({ logs: { ...logs, [day]: done ? ids.filter((x) => x !== id) : [...ids, id] } }, { days: [day] })
 }
 
 export function setNote(id: string, day: Day, text: string) {

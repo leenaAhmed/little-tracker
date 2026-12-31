@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { IconPicker } from './IconPicker'
 import { PauseOrDelete } from './PauseOrDelete'
+import { SpeakSheet } from './SpeakSheet'
+import { Mic } from 'lucide-react'
 import { Sheet } from '../../components/Sheet'
 import { Stepper } from '../../components/Stepper'
 import { TimeRow } from '../../components/TimeRow'
@@ -31,8 +33,11 @@ export function HabitSheet({ habit, today, close }: Props) {
   const [target, setTarget] = useState(goal.target)
   const [minutes, setMinutes] = useState(goal.minutes ?? 0)
   const [remindAt, setRemindAt] = useState(habit?.remindAt ?? null)
+  const [speaking, setSpeaking] = useState(false)
   const paused = habit ? isPaused(habit) : false
   const max = PERIODS.find((p) => p.id === period)!.max
+
+  if (speaking) return <SpeakSheet today={today} start={name} close={close} />
 
   const submit = () => {
     const next: Goal = { period, target, minutes: minutes || undefined }
@@ -47,6 +52,7 @@ export function HabitSheet({ habit, today, close }: Props) {
 
   return (
     <Sheet title={habit ? 'Edit habit' : 'New habit'} action="Save" disabled={!name.trim()} submit={submit} close={close}>
+      {!habit && <button type="button" className="soft speak" onClick={() => setSpeaking(true)}><Mic aria-hidden="true" />Just say it</button>}
       <div className="name-row">
         <IconPicker value={icon} category={category} onChange={setIcon} />
         <label>Name<input dir="auto" autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} placeholder="Read a book" maxLength={60} required /></label>

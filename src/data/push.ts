@@ -3,7 +3,7 @@ import { cloud } from './cloud.ts'
 export interface Reminders {
   nudge_at: string | null
   night_at: string | null
-  /** One message a day, at a changing time, when there are no steps yet. */
+  /** One message a day, at a changing time, while something is left. */
   checkin: boolean
   /** Who the messages talk to, as Egyptian Arabic differs for a woman (f) and a man (m). Null until chosen. */
   voice: 'f' | 'm' | null

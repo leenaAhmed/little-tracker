@@ -18,9 +18,10 @@ it('comes at a different time each day, between 11:00 and 16:00', () => {
   expect(checkinAt('me', today)).not.toBe(checkinAt('sara', today))
 })
 
-it('is only for days without a step', () => {
+it('comes while something is left today, even after a first step', () => {
   expect(due()).toBe(true)
-  expect(due({}, { [today]: ['gym'] })).toBe(false)
+  expect(due({}, { [today]: [habits[0].id] })).toBe(true)
+  expect(due({}, { [today]: habits.map((h) => h.id) })).toBe(false)
   expect(due({}, { [today]: [] })).toBe(true)
   expect(due({}, {}, clock(at - 1))).toBe(false)
   expect(due({}, {}, clock(at + 30))).toBe(false)

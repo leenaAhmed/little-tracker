@@ -11,8 +11,11 @@ form header .link:last-child { justify-self: end; }
 form label, legend, .stepper > span { font-weight: 750; font-size: 0.9375rem; }
 legend { padding: 0; margin-bottom: 0.5rem; }
 fieldset { border: 0; padding: 0; min-width: 0; }
-input { display: block; width: 100%; margin-top: 0.5rem; height: 3.125rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--card); padding: 0 0.875rem; font-size: 1.0625rem; font-weight: 600; }
-input::placeholder { color: var(--soft); }
+input, textarea { display: block; width: 100%; margin-top: 0.5rem; height: 3.125rem; border: 2px solid var(--line); border-radius: 1rem; background: var(--card); padding: 0 0.875rem; font-size: 1.0625rem; font-weight: 600; }
+textarea { height: auto; padding-block: 0.75rem; font-family: inherit; color: inherit; line-height: 1.6; resize: none; }
+.speak { display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; }
+.speak svg { width: 1.25rem; height: 1.25rem; }
+input::placeholder, textarea::placeholder { color: var(--soft); }
 .name-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; }
 .icon-picker .label { display: block; font-weight: 750; font-size: 0.9375rem; }
 .icon-button { margin-top: 0.5rem; height: 3.125rem; padding: 0 0.625rem 0 0.75rem; display: flex; align-items: center; gap: 0.25rem; border-radius: 1rem; background: var(--tint); color: var(--deep); }

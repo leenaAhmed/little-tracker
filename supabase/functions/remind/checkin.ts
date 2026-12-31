@@ -1,4 +1,4 @@
-import { spanAt } from '../../../src/domain/progress.ts'
+import { needsToday, spanAt } from '../../../src/domain/progress.ts'
 import type { AppData, Day } from '../../../src/domain/types.ts'
 import type { Message } from './messages.ts'
 
@@ -9,22 +9,23 @@ export interface GroupNews {
 }
 
 // Worded for anyone: no "ناوي/ناوية", as we don't know who is reading.
+// Nor do they claim that nothing is done yet: a few steps may be.
 const ALONE: Message[] = [
   { title: 'نسيتنا ولا إيه؟ 👀', body: 'أهدافك لسه هنا ومستنية. دقيقة واحدة نشوف وصلت لفين.' },
   { title: 'وصلت لفين النهارده؟ 🌱', body: 'بصة سريعة على أهدافك، وخطوة صغيرة تكفي.' },
   { title: 'مفيش نية نبص على الأهداف؟ 🤨', body: 'هي بصة واحدة، مش هتاخد وقت أكتر من ريل.' },
-  { title: 'أهدافك بتسلم عليك 👋', body: 'وبتقول: فين الناس؟ مفيش ولا خطوة النهارده.' },
+  { title: 'أهدافك بتسلم عليك 👋', body: 'وبتقول: فين الناس؟ لسه في حاجات مستنية.' },
   { title: 'اليوم لسه مخلصش ☀️', body: 'خطوة واحدة دلوقتي تفرق في آخر الشهر.' },
   { title: 'كان في كلام حلو عن أهداف كده 😌', body: 'لسه في وقت. يلا نشوف وصلنا لفين.' },
   { title: 'سؤال بريء كده 🙃', body: 'الموبايل اتفتح كام مرة النهارده؟ وأهدافك كام؟' },
 ]
 const OTHERS_MOVED: ((g: GroupNews) => Message)[] = [
-  (g) => ({ title: `في حركة في "${g.name}" 👀`, body: `اتعمل ${stepsText(g.steps)} النهارده، وخطواتك لسه. يلا نلحقهم.` }),
-  (g) => ({ title: `"${g.name}" وصلوا لفين؟ 🏃`, body: `${stepsText(g.steps)} لحد دلوقتي، من غيرك. ينفع كده؟` }),
+  (g) => ({ title: `في حركة في "${g.name}" 👀`, body: `اتعمل ${stepsText(g.steps)} النهارده. يلا نلحقهم.` }),
+  (g) => ({ title: `"${g.name}" وصلوا لفين؟ 🏃`, body: `${stepsText(g.steps)} لحد دلوقتي. نشوف إحنا فين منهم؟` }),
 ]
 const NOBODY_YET: ((g: GroupNews) => Message)[] = [
-  (g) => ({ title: `"${g.name}" هادي النهارده 🤫`, body: 'محدش بدأ لسه. فرصة تكون أول خطوة ليك.' }),
-  (g) => ({ title: `مين هيبدأ في "${g.name}"؟ 🥇`, body: 'لسه مفيش ولا خطوة. خطوة واحدة وتبقى الصدارة ليك.' }),
+  (g) => ({ title: `"${g.name}" هادي النهارده 🤫`, body: 'الباقيين لسه مبدأوش. فرصة نسبقهم.' }),
+  (g) => ({ title: `مين هيسبق في "${g.name}"؟ 🥇`, body: 'الباقيين لسه مبدأوش. خطوة كمان وتبقى الصدارة ليك.' }),
 ]
 const stepsText = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
 
@@ -51,7 +52,7 @@ export function checkinAt(userId: string, today: Day): number {
   return FROM + ((hash ^ (hash >>> 13)) >>> 0) % (TO - FROM)
 }
 
-/** Only for a day with habits and no steps yet: anyone who has started doesn't need calling. */
+/** Only while something is left today. One early step, even just after midnight, doesn't silence it. */
 export function checkinDue(
   { habits, logs }: Pick<AppData, 'habits' | 'logs'>,
   settings: { checkin?: boolean; nudge_at: string | null; night_at: string | null },
@@ -59,9 +60,8 @@ export function checkinDue(
   today: Day,
   now: string,
 ): boolean {
-  if (!settings.checkin || logs[today]?.length) return false
+  if (!settings.checkin || !needsToday(habits, logs, today).length) return false
   const active = habits.filter((h) => spanAt(h, today))
-  if (!active.length) return false
   const at = checkinAt(userId, today)
   const late = toMinutes(now) - at
   if (late < 0 || late >= 30) return false
