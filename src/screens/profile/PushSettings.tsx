@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
+import { Segments } from '../../components/Segments'
 import { Switch } from '../../components/Switch'
 import { TimeRow } from '../../components/TimeRow'
 import { sayNoToReminders } from '../../data/dismissed'
 import { DEFAULTS, isPushOn, loadReminders, pushSupported, saveReminders, sendTest, turnOffPush, turnOnPush, type Reminders } from '../../data/push'
 
+const VOICES: { id: 'f' | 'm'; label: string }[] = [
+  { id: 'f', label: 'Girl' },
+  { id: 'm', label: 'Boy' },
+]
+
 /** How the messages address the reader. */
 const VoiceChoice = ({ value, onChange }: { value: Reminders['voice']; onChange: (v: 'f' | 'm') => void }) => (
   <fieldset>
     <legend>I am a</legend>
-    <div className="segments two">
-      <button type="button" aria-pressed={value === 'f'} onClick={() => onChange('f')}>Girl</button>
-      <button type="button" aria-pressed={value === 'm'} onClick={() => onChange('m')}>Boy</button>
-    </div>
+    <Segments options={VOICES} value={value} onChange={onChange} />
   </fieldset>
 )
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Segments } from '../../components/Segments'
 import { Switch } from '../../components/Switch'
 import { setSound, soundOn, chime } from '../../data/sound'
 import { setTheme, theme, type Theme } from '../../data/theme'
@@ -15,11 +16,7 @@ export function Appearance() {
   return (
     <section className="panel stack">
       <h2>Appearance</h2>
-      <div className="segments" role="group" aria-label="Appearance">
-        {THEMES.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={current === id} onClick={() => { setTheme(id); setCurrent(id) }}>{label}</button>
-        ))}
-      </div>
+      <Segments label="Appearance" options={THEMES} value={current} onChange={(id) => { setTheme(id); setCurrent(id) }} />
       {current === 'auto' && <p className="hint">Follows your phone.</p>}
       <Switch label="Sound when done" checked={sound} onChange={(on) => { setSound(on); setSoundShown(on); if (on) chime() }} />
     </section>

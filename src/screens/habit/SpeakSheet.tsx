@@ -1,6 +1,7 @@
 import { Mic, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { HabitChecklist } from '../../components/HabitChecklist'
+import { Segments } from '../../components/Segments'
 import { Sheet } from '../../components/Sheet'
 import { addHabits } from '../../data/actions'
 import { canListen, listen, rememberLanguage, spokenLanguage, type Problem, type SpokenLanguage } from '../../data/listen'
@@ -82,22 +83,16 @@ export function SpeakSheet({ today, start, close }: Props) {
             {listening ? <Square aria-hidden="true" /> : <Mic aria-hidden="true" />}
           </button>
           <b aria-live="polite">{listening ? 'Listening… tap when you’re done' : text ? 'Tap to say more' : 'Tap to talk'}</b>
-          <div className="segments two" role="group" aria-label="Language">
-            {LANGUAGES.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={language === id}
-                onClick={() => {
-                  rememberLanguage(id)
-                  setLanguage(id)
-                  if (listening) talk(id)
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segments
+            label="Language"
+            options={LANGUAGES}
+            value={language}
+            onChange={(id) => {
+              rememberLanguage(id)
+              setLanguage(id)
+              if (listening) talk(id)
+            }}
+          />
         </div>
       )}
       {problem && <p className="hint" role="alert">{PROBLEMS[problem]}</p>}

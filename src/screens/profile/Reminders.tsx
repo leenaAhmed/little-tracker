@@ -1,8 +1,9 @@
 import { useLittle } from '../../data/store'
 import { PushSettings } from './PushSettings'
+import type { OpenSignIn } from './SignIn'
 
 /** Opened from the bell in Today. */
-export function Reminders({ openSignIn }: { openSignIn: (how: 'existing' | 'new') => void }) {
+export function Reminders({ openSignIn }: { openSignIn: OpenSignIn }) {
   const { user } = useLittle()
   if (user) return <PushSettings userId={user.id} />
   return (

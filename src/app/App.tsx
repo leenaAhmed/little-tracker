@@ -11,7 +11,7 @@ import { Highlights } from '../screens/Highlights'
 import { Month } from '../screens/Month'
 import { Profile } from '../screens/profile/Profile'
 import { Reminders } from '../screens/profile/Reminders'
-import { SignIn } from '../screens/profile/SignIn'
+import { SignIn, type OpenSignIn } from '../screens/profile/SignIn'
 import { Today } from '../screens/today/Today'
 import { TabBar, type TabName } from './TabBar'
 import { useBadge } from './useBadge'
@@ -52,7 +52,7 @@ export function App() {
   }, [at, tab])
 
   const openDay = (d: Day) => setView({ at: 'today', day: d === today ? undefined : d })
-  const openSignIn = (from: SignInFrom) => (how: 'existing' | 'new') => setView({ at: 'signIn', creating: how === 'new', from })
+  const openSignIn = (from: SignInFrom): OpenSignIn => (how) => setView({ at: 'signIn', creating: how === 'new', from })
 
   return (
     <>

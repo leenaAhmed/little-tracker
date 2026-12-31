@@ -1,5 +1,5 @@
 import { addDays } from './dates.ts'
-import type { Goal } from './habits.ts'
+import { currentGoal, isPaused, type Goal } from './habits.ts'
 import type { CategoryId, Day, GroupId, Habit } from './types.ts'
 
 export interface SharedHabit {
@@ -60,6 +60,9 @@ export function standings(g: Group, weekFrom: Day, today: Day): Standing[] {
 
 export const sharedGoal = (h: SharedHabit): Goal => ({ period: h.period, target: h.period === 'day' ? 1 : h.target, minutes: h.minutes ?? undefined })
 
+/** Monthly habits don't fit a weekly challenge. */
+export const canShare = (h: Habit) => currentGoal(h).period !== 'month'
+
 /** A habit I already have that fits a shared one: the same built-in habit, or the same name. */
 export const findMatch = (habits: Habit[], shared: SharedHabit): Habit | undefined =>
-  habits.find((h) => !h.spans[h.spans.length - 1].to && (h.id === shared.key || h.name.trim().toLowerCase() === shared.name.trim().toLowerCase()))
+  habits.find((h) => !isPaused(h) && (h.id === shared.key || h.name.trim().toLowerCase() === shared.name.trim().toLowerCase()))

@@ -3,6 +3,7 @@ import { dismissedDays, dismissOn } from '../../data/dismissed'
 import { useLittle } from '../../data/store'
 import { accountPrompt } from '../../domain/accountPrompt'
 import type { Day } from '../../domain/types'
+import type { OpenSignIn } from '../profile/SignIn'
 
 const TEXT = {
   keep: {
@@ -16,7 +17,7 @@ const TEXT = {
 }
 
 /** For people without an account. Never in the way: a card now and then, otherwise just a link. */
-export function AccountCard({ today, openSignIn }: { today: Day; openSignIn: (how: 'existing' | 'new') => void }) {
+export function AccountCard({ today, openSignIn }: { today: Day; openSignIn: OpenSignIn }) {
   const { data, user, owner } = useLittle()
   const [dismissed, setDismissed] = useState(dismissedDays)
   if (user) return null

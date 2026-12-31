@@ -5,7 +5,7 @@ import { percent, times } from '../components/format'
 import { useLittle } from '../data/store'
 import { categoryOf } from '../domain/categories'
 import { format } from '../domain/dates'
-import { highlights, type HabitTotal } from '../domain/progress'
+import { highlights, type HabitTotal } from '../domain/highlights'
 import type { Day } from '../domain/types'
 
 const monthName = (d: Day) => format(d, { month: 'long' })

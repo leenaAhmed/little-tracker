@@ -1,8 +1,11 @@
 import { addDays } from './dates.ts'
 import { inCategory } from './categories.ts'
-import type { CategoryId, Day, Habit, Span } from './types.ts'
+import type { CategoryId, Day, Habit, Period, Span } from './types.ts'
 
 export type Goal = Pick<Span, 'period' | 'target' | 'minutes'>
+
+/** The most a goal can ask for in each period. A month stops at 28, which every month has. */
+export const MAX_TARGET: Record<Period, number> = { day: 1, week: 7, month: 28 }
 
 export const isPaused = (h: Habit) => !!h.spans[h.spans.length - 1]?.to
 export const currentGoal = (h: Habit): Goal => h.spans[h.spans.length - 1]
@@ -29,8 +32,9 @@ export function changeGoal(h: Habit, goal: Goal, today: Day): Habit {
 
 export function pause(h: Habit, today: Day): Habit {
   const spans = closeSpans(h.spans, today)
-  // Started today: keep today as its only day so the goal isn't lost.
-  return { ...h, spans: spans.length ? spans : [{ ...currentGoal(h), from: today, to: today }] }
+  const last = h.spans[h.spans.length - 1]
+  // A goal that began today keeps today as its only day, so it isn't lost.
+  return { ...h, spans: last.from >= today ? [...spans, { ...last, from: today, to: today }] : spans }
 }
 
 export function resume(h: Habit, today: Day): Habit {

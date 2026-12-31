@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { IconPicker } from './IconPicker'
 import { SpeakSheet } from './SpeakSheet'
 import { Mic } from 'lucide-react'
+import { Segments } from '../../components/Segments'
 import { Sheet } from '../../components/Sheet'
 import { Stepper } from '../../components/Stepper'
 import { TimeRow } from '../../components/TimeRow'
 import { saveHabit } from '../../data/actions'
-import { changeGoal, currentGoal, isPaused, type Goal } from '../../domain/habits'
+import { changeGoal, currentGoal, isPaused, MAX_TARGET, type Goal } from '../../domain/habits'
 import { CATEGORIES, categoryOf, inCategory } from '../../domain/categories'
 import type { CategoryId, Day, Habit, Period } from '../../domain/types'
 
@@ -17,10 +18,10 @@ interface Props {
   close: () => void
 }
 
-const PERIODS: { id: Period; label: string; max: number }[] = [
-  { id: 'day', label: 'Every day', max: 1 },
-  { id: 'week', label: 'Weekly', max: 7 },
-  { id: 'month', label: 'Monthly', max: 28 },
+const PERIODS: { id: Period; label: string }[] = [
+  { id: 'day', label: 'Every day' },
+  { id: 'week', label: 'Weekly' },
+  { id: 'month', label: 'Monthly' },
 ]
 
 export function HabitSheet({ habit, today, close }: Props) {
@@ -34,7 +35,6 @@ export function HabitSheet({ habit, today, close }: Props) {
   const [remindAt, setRemindAt] = useState(habit?.remindAt ?? null)
   const [speaking, setSpeaking] = useState(false)
   const paused = habit ? isPaused(habit) : false
-  const max = PERIODS.find((p) => p.id === period)!.max
 
   if (speaking) return <SpeakSheet today={today} start={name} close={close} />
 
@@ -70,24 +70,17 @@ export function HabitSheet({ habit, today, close }: Props) {
         <>
           <fieldset>
             <legend>How often</legend>
-            <div className="segments">
-              {PERIODS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  aria-pressed={period === p.id}
-                  onClick={() => {
-                    setPeriod(p.id)
-                    setTarget(Math.min(target, p.max))
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
+            <Segments
+              options={PERIODS}
+              value={period}
+              onChange={(id) => {
+                setPeriod(id)
+                setTarget(Math.min(target, MAX_TARGET[id]))
+              }}
+            />
           </fieldset>
           {period !== 'day' && (
-            <Stepper label={period === 'week' ? 'Days a week' : 'Times a month'} value={target} min={1} max={max} step={1} onChange={setTarget} />
+            <Stepper label={period === 'week' ? 'Days a week' : 'Times a month'} value={target} min={1} max={MAX_TARGET[period]} step={1} onChange={setTarget} />
           )}
           <Stepper label="Minutes each time" value={minutes} min={0} max={240} step={5} empty="Not set" onChange={setMinutes} />
           <TimeRow label="Remind me" hint="Needs reminders on, from the bell in Today" value={remindAt} fallback="19:00" onChange={setRemindAt} />

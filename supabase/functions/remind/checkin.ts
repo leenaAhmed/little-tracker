@@ -1,6 +1,7 @@
 import { needsToday, spanAt } from '../../../src/domain/progress.ts'
 import type { AppData, Day } from '../../../src/domain/types.ts'
-import type { Message } from './messages.ts'
+import { isTime, toMinutes } from './clock.ts'
+import { pick, stepsText, type Message } from './messages.ts'
 
 /** What the others in one of my groups did today, on the habits we share. */
 export interface GroupNews {
@@ -27,9 +28,6 @@ const NOBODY_YET: ((g: GroupNews) => Message)[] = [
   (g) => ({ title: `"${g.name}" هادي النهارده 🤫`, body: 'الباقيين لسه مبدأوش. فرصة نسبقهم.' }),
   (g) => ({ title: `مين هيسبق في "${g.name}"؟ 🥇`, body: 'الباقيين لسه مبدأوش. خطوة كمان وتبقى الصدارة ليك.' }),
 ]
-const stepsText = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
-
-const pick = <T>(list: T[], turn: number) => list[turn % list.length]
 
 /** Group news every other day, when there is a group. */
 export const checkinMessage = (turn: number, news?: GroupNews): Message => {
@@ -41,8 +39,6 @@ const FROM = 11 * 60
 const TO = 16 * 60
 /** Never this close to another reminder. */
 const APART = 60
-
-const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
 
 /** Today's surprise time as minutes of the day: different for each person and day, but the same all day. */
 export function checkinAt(userId: string, today: Day): number {
@@ -63,8 +59,7 @@ export function checkinDue(
   if (!settings.checkin || !needsToday(habits, logs, today).length) return false
   const active = habits.filter((h) => spanAt(h, today))
   const at = checkinAt(userId, today)
-  const late = toMinutes(now) - at
-  if (late < 0 || late >= 30) return false
+  if (!isTime(at, now)) return false
   const others = [settings.nudge_at, settings.night_at, ...active.map((h) => h.remindAt)]
   return !others.some((t) => t && Math.abs(toMinutes(t) - at) < APART)
 }

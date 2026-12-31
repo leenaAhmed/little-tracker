@@ -1,6 +1,7 @@
 import { daysBetween } from '../../../src/domain/dates.ts'
 import { isOpen, needsToday, spanAt } from '../../../src/domain/progress.ts'
 import type { AppData, Day, Habit } from '../../../src/domain/types.ts'
+import { isTime, toMinutes } from './clock.ts'
 import { habitMessage, nightMessage, type Message, type Voice } from './messages.ts'
 
 export interface Settings {
@@ -16,15 +17,7 @@ export interface Reminder extends Message {
   badge: number
 }
 
-/** A reminder still goes out this many minutes late, for example after a slow scheduler run. */
-const WINDOW = 30
-
-const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5))
-const isDue = (at: string | null | undefined, now: string) => {
-  if (!at) return false
-  const late = minutesOf(now) - minutesOf(at)
-  return late >= 0 && late < WINDOW
-}
+const isDue = (at: string | null | undefined, now: string) => !!at && isTime(toMinutes(at), now)
 
 /** Local day and time in a time zone. */
 export function localNow(date: Date, timeZone: string): { today: Day; time: string } {

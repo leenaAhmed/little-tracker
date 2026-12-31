@@ -1,4 +1,4 @@
-import { addDays, addMonths, daysBetween, monthEnd, monthStart, periodOf } from './dates.ts'
+import { addDays, daysBetween, monthEnd, monthStart, periodOf } from './dates.ts'
 import type { AppData, Day, Habit, Span } from './types.ts'
 
 type Logs = AppData['logs']
@@ -21,6 +21,15 @@ export interface Score {
 
 export const ratio = (s: Score): number | null => (s.target ? s.done / s.target : null)
 
+/** The days of a goal period that a span covers, with a smaller target when it covers only some. */
+function activePart(span: Span, period: { from: Day; to: Day }): { start: Day; end: Day; target: number } {
+  const start = period.from > span.from ? period.from : span.from
+  const end = span.to && span.to < period.to ? span.to : period.to
+  const active = daysBetween(start, end) + 1
+  const length = daysBetween(period.from, period.to) + 1
+  return { start, end, target: Math.max(1, Math.round((span.target * active) / length)) }
+}
+
 /**
  * How much of its goal a habit met in a month, judged one goal period at a time.
  *
@@ -38,13 +47,9 @@ export function monthScore(habit: Habit, logs: Logs, month: Day, today: Day): Sc
   for (const span of habit.spans) {
     let { from, to } = periodOf(first, span.period)
     while (from <= last && from <= today) {
-      const length = daysBetween(from, to) + 1
-      const middle = addDays(from, Math.floor(length / 2))
-      const start = from > span.from ? from : span.from
-      const end = span.to && span.to < to ? span.to : to
+      const middle = addDays(from, Math.floor((daysBetween(from, to) + 1) / 2))
+      const { start, end, target } = activePart(span, { from, to })
       if (middle >= first && middle <= last && start <= end && start <= today) {
-        const active = daysBetween(start, end) + 1
-        const target = Math.max(1, Math.round((span.target * active) / length))
         const done = Math.min(target, countDone(logs, habit.id, start, end))
         if (end < today || done === target) {
           total.done += done
@@ -66,34 +71,48 @@ export function streak(habit: Habit, logs: Logs, today: Day): number {
   let run = 0
   let day = today
   for (let span = spanAt(habit, day); span && span.period === kind; span = spanAt(habit, day)) {
-    const { from, to } = periodOf(day, span.period)
-    const start = from > span.from ? from : span.from
-    const end = span.to && span.to < to ? span.to : to
-    const target = Math.max(1, Math.round((span.target * (daysBetween(start, end) + 1)) / (daysBetween(from, to) + 1)))
+    const period = periodOf(day, span.period)
+    const { start, end, target } = activePart(span, period)
     if (countDone(logs, habit.id, start, end) >= target) {
       // A goal changed midway splits one period in two; count it once.
-      if (start === from || !spanAt(habit, addDays(start, -1))) run++
+      if (start === period.from || !spanAt(habit, addDays(start, -1))) run++
     } else if (end < today) break
     day = addDays(start, -1)
   }
   return run
 }
 
+export interface GoalProgress {
+  /** The goal on that day. */
+  span: Span
+  /** Last day of the goal period. */
+  to: Day
+  count: number
+  /** Still to do; zero or less once the goal is met. */
+  left: number
+}
+
+/** Where a habit stands in the day, week or month around `day`. Undefined when it wasn't active. */
+export function goalProgress(habit: Habit, logs: Logs, day: Day): GoalProgress | undefined {
+  const span = spanAt(habit, day)
+  if (!span) return undefined
+  const { from, to } = periodOf(day, span.period)
+  const count = countDone(logs, habit.id, from, to)
+  return { span, to, count, left: span.target - count }
+}
+
 /** Not done today, and its goal for the day, week or month isn't met yet. */
 export function isOpen(habit: Habit, logs: Logs, today: Day): boolean {
-  const span = spanAt(habit, today)
-  if (!span || isDone(logs, habit.id, today)) return false
-  const { from, to } = periodOf(today, span.period)
-  return countDone(logs, habit.id, from, to) < span.target
+  const progress = goalProgress(habit, logs, today)
+  return !!progress && progress.left > 0 && !isDone(logs, habit.id, today)
 }
 
 /** Open daily habits, plus weekly and monthly ones that can't afford to skip today. */
 export const needsToday = (habits: Habit[], logs: Logs, today: Day): Habit[] =>
   habits.filter((h) => {
     if (!isOpen(h, logs, today)) return false
-    const { period, target } = spanAt(h, today)!
-    const { from, to } = periodOf(today, period)
-    return target - countDone(logs, h.id, from, to) >= daysBetween(today, to) + 1
+    const { left, to } = goalProgress(h, logs, today)!
+    return left >= daysBetween(today, to) + 1
   })
 
 /** Average across habits, so a daily habit doesn't outweigh a monthly one. */
@@ -106,65 +125,4 @@ export function overallRatio(habits: Habit[], logs: Logs, month: Day, today: Day
 export function dayRatio(habits: Habit[], logs: Logs, day: Day): number | null {
   const daily = habits.filter((h) => spanAt(h, day)?.period === 'day')
   return daily.length ? daily.filter((h) => isDone(logs, h.id, day)).length / daily.length : null
-}
-
-export interface HabitTotal {
-  habit: Habit
-  times: number
-  minutes: number
-  /** Average of the monthly ratios. */
-  average: number | null
-  /** Latest month minus earliest month, in ratio points. */
-  change: number | null
-}
-
-export interface Highlights {
-  months: { month: Day; ratio: number | null }[]
-  totals: HabitTotal[]
-  times: number
-  minutes: number
-  activeDays: number
-  best?: { month: Day; ratio: number }
-  steadiest?: HabitTotal
-  improved?: HabitTotal
-}
-
-export function highlights(data: AppData, today: Day, count = 6): Highlights {
-  const { habits, logs } = data
-  const list = Array.from({ length: count }, (_, i) => addMonths(today, i - count + 1))
-  const months = list.map((month) => ({ month, ratio: overallRatio(habits, logs, month, today) }))
-
-  const totals = habits.map((habit): HabitTotal => {
-    let times = 0
-    let minutes = 0
-    for (let d = list[0]; d <= today; d = addDays(d, 1)) {
-      if (!isDone(logs, habit.id, d)) continue
-      times++
-      minutes += spanAt(habit, d)?.minutes ?? 0
-    }
-    const ratios = list.map((m) => ratio(monthScore(habit, logs, m, today))).filter((r) => r !== null)
-    return {
-      habit,
-      times,
-      minutes,
-      average: ratios.length ? ratios.reduce((a, b) => a + b, 0) / ratios.length : null,
-      change: ratios.length > 1 ? ratios[ratios.length - 1] - ratios[0] : null,
-    }
-  })
-
-  const top = <T>(items: T[], value: (t: T) => number) =>
-    items.reduce<T | undefined>((a, b) => (a === undefined || value(b) > value(a) ? b : a), undefined)
-  const scored = months.filter((m): m is { month: Day; ratio: number } => !!m.ratio)
-
-  return {
-    months,
-    totals,
-    times: totals.reduce((n, t) => n + t.times, 0),
-    minutes: totals.reduce((n, t) => n + t.minutes, 0),
-    activeDays: Object.entries(logs).filter(([d, ids]) => d >= list[0] && d <= today && ids.length).length,
-    // With a single month there is nothing to compare yet.
-    best: scored.length > 1 ? top(scored, (m) => m.ratio) : undefined,
-    steadiest: top(totals.filter((t) => t.average), (t) => t.average!),
-    improved: top(totals.filter((t) => t.change !== null && t.change >= 0.05), (t) => t.change!),
-  }
 }

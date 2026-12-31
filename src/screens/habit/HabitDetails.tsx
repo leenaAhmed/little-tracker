@@ -21,8 +21,6 @@ interface Props {
   back: () => void
 }
 
-const UNIT = { day: 'day', week: 'week', month: 'month' }
-
 export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
   const { logs } = useLittle().data
   const [editing, setEditing] = useState(false)
@@ -59,7 +57,7 @@ export function HabitDetails({ habit, today, day, backLabel, back }: Props) {
         <dl className="cards rows">
           <div><dt>How often</dt><dd>{frequencyText(goal)}</dd></div>
           {goal.minutes && <div><dt>Each time</dt><dd>{goal.minutes} min</dd></div>}
-          <div><dt>Streak</dt><dd className="good">{run ? `${run} ${UNIT[goal.period]}${run === 1 ? '' : 's'}` : 'Starts with the next one'}</dd></div>
+          <div><dt>Streak</dt><dd className="good">{run ? `${run} ${goal.period}${run === 1 ? '' : 's'}` : 'Starts with the next one'}</dd></div>
           <div><dt>{format(day, { month: 'long' })}</dt><dd>{score.target ? `${percent(ratio(score))} (${score.done} of ${score.target})` : 'In progress'}</dd></div>
         </dl>
       </section>

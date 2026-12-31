@@ -1,4 +1,4 @@
-import { canShare } from '../../data/groups'
+import { canShare } from '../../domain/groups'
 import { habitIdeas, isPaused } from '../../domain/habits'
 import type { Day, Habit } from '../../domain/types'
 

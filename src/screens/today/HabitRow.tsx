@@ -1,8 +1,8 @@
 import { Users } from 'lucide-react'
 import { HabitIcon } from '../../components/HabitIcon'
 import { Icon } from '../../components/Icon'
-import { daysBetween, periodOf } from '../../domain/dates'
-import { countDone, isDone, spanAt } from '../../domain/progress'
+import { daysBetween } from '../../domain/dates'
+import { goalProgress, isDone, type GoalProgress } from '../../domain/progress'
 import type { AppData, Day, Habit } from '../../domain/types'
 
 interface Props {
@@ -17,23 +17,21 @@ interface Props {
 }
 
 /** What to say under the name: progress toward a weekly or monthly goal, then a hint. */
-function describe({ habit, logs, day, today }: Pick<Props, 'habit' | 'logs' | 'day' | 'today'>, count: number): string {
-  const { period, target, minutes } = spanAt(habit, day)!
+function describe({ habit, logs, day, today }: Pick<Props, 'habit' | 'logs' | 'day' | 'today'>, { span, to, count, left }: GoalProgress): string {
+  const { period, target, minutes } = span
   const time = minutes ? `${minutes} min` : ''
   if (period === 'day') return time
-  const left = target - count
   // Days still available to reach the goal, today included unless it is already used.
-  const daysLeft = daysBetween(today, periodOf(day, period).to) + (isDone(logs, habit.id, today) ? 0 : 1)
+  const daysLeft = daysBetween(today, to) + (isDone(logs, habit.id, today) ? 0 : 1)
   const tight = day === today && left > 0 && left === daysLeft
   return [left <= 0 ? 'Goal met' : `${count} of ${target}`, tight ? 'every day left counts' : time].filter(Boolean).join(' · ')
 }
 
 export function HabitRow({ habit, logs, day, today, shared, onToggle, onOpen }: Props) {
-  const { period, target } = spanAt(habit, day)!
-  const { from, to } = periodOf(day, period)
+  const progress = goalProgress(habit, logs, day)!
+  const { count, span: { period, target } } = progress
   const done = isDone(logs, habit.id, day)
-  const count = countDone(logs, habit.id, from, to)
-  const note = describe({ habit, logs, day, today }, count)
+  const note = describe({ habit, logs, day, today }, progress)
 
   return (
     <li className={`split-row${done ? ' done' : ''}`}>

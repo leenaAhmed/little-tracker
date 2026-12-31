@@ -65,9 +65,6 @@ export async function loadGroups() {
   }
 }
 
-/** Monthly habits don't fit a weekly challenge. */
-export const canShare = (h: Habit) => currentGoal(h).period !== 'month'
-
 const toShared = (h: Habit) => {
   const { period, target, minutes } = currentGoal(h)
   return { key: h.id, name: h.name, icon: h.icon, category: categoryOf(h), period, target, minutes: minutes ?? null }

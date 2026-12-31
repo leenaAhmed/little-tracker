@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { turnOffPush } from '../../data/push'
 import { useLittle } from '../../data/store'
 import { signOut, sync } from '../../data/sync'
+import type { OpenSignIn } from './SignIn'
 
-export function Account({ openSignIn }: { openSignIn: (how: 'existing' | 'new') => void }) {
+export function Account({ openSignIn }: { openSignIn: OpenSignIn }) {
   const { user, status, pending } = useLittle()
   const [problem, setProblem] = useState('')
   const [leaving, setLeaving] = useState(false)

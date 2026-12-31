@@ -9,11 +9,12 @@ import type { Day } from '../../domain/types'
 import { ShareSheet } from '../share/ShareSheet'
 import { Account } from './Account'
 import { Appearance } from './Appearance'
+import type { OpenSignIn } from './SignIn'
 
 interface Props {
   today: Day
   openHighlights: () => void
-  openSignIn: (how: 'existing' | 'new') => void
+  openSignIn: OpenSignIn
 }
 
 export function Profile({ today, openHighlights, openSignIn }: Props) {

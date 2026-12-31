@@ -4,9 +4,10 @@ import { toggle } from '../../data/actions'
 import { useSharedIds } from '../../data/groups'
 import { useLittle } from '../../data/store'
 import { addDays, format, periodOf } from '../../domain/dates'
-import { countDone, isDone, spanAt } from '../../domain/progress'
+import { goalProgress, isDone, spanAt } from '../../domain/progress'
 import type { Day, Period } from '../../domain/types'
 import { HabitSheet } from '../habit/HabitSheet'
+import type { OpenSignIn } from '../profile/SignIn'
 import { AccountCard } from './AccountCard'
 import { DailySteps } from './DailySteps'
 import { DayStrip } from './DayStrip'
@@ -21,7 +22,7 @@ interface Props {
   openDay: (d: Day) => void
   openHabit: (id: string) => void
   openReminders: () => void
-  openSignIn: (how: 'existing' | 'new') => void
+  openSignIn: OpenSignIn
 }
 
 const SECTIONS: { period: Period; title: string; pastTitle: string }[] = [
@@ -63,10 +64,7 @@ export function Today({ today, day, openDay, openHabit, openReminders, openSignI
       {SECTIONS.map(({ period, title, pastTitle }) => {
         const list = active.filter((h) => spanAt(h, day)!.period === period)
         if (!list.length) return null
-        const met = list.filter((h) => {
-          const { from, to } = periodOf(day, period)
-          return countDone(logs, h.id, from, to) >= spanAt(h, day)!.target
-        }).length
+        const met = list.filter((h) => goalProgress(h, logs, day)!.left <= 0).length
         const current = periodOf(day, period).to >= today
         return (
           <section key={period}>

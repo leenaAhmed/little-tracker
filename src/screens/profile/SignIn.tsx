@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { cloud } from '../../data/cloud'
 
+/** Opens this page, for someone who has an account or wants a new one. */
+export type OpenSignIn = (how: 'existing' | 'new') => void
+
 const ERRORS: Record<string, string> = {
   invalid_credentials: 'That email and password don’t match.',
   email_not_confirmed: 'Open the link we emailed you, then sign in here.',

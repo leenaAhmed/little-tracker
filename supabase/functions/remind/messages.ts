@@ -87,18 +87,19 @@ const BY_HABIT: Record<string, Template[]> = {
   ],
 }
 
-const pick = <T>(list: T[], turn: number) => list[turn % list.length]
+/** Takes turns through a list. */
+export const pick = <T>(list: T[], turn: number) => list[turn % list.length]
 
 export const habitMessage = (h: Habit, minutes: number | undefined, turn: number, voice: Voice): Message =>
   pick(BY_HABIT[h.id] ?? (isQuran(h) ? QURAN : BY_CATEGORY[categoryOf(h)]), turn)(label(h), minutesText(minutes), SAY[voice])
 
-const steps = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
+export const stepsText = (n: number) => (n === 1 ? 'خطوة واحدة' : n === 2 ? 'خطوتين' : n <= 10 ? `${n} خطوات` : `${n} خطوة`)
 
 const NIGHT = [
-  (n: number, g: Say) => `فاضلك ${steps(n)} ${g('وتقفلي', 'وتقفل')} اليوم 🌙`,
-  (n: number, g: Say) => `${g('متناميش', 'متنامش')} عليهم، فاضلك ${steps(n)} 😴`,
-  (n: number, g: Say) => `${g('سيبي', 'سيب')} الموبايل، لسه ${steps(n)} 📵`,
-  (n: number) => `اليوم لسه ماخلصش، فاضلك ${steps(n)} 💛`,
+  (n: number, g: Say) => `فاضلك ${stepsText(n)} ${g('وتقفلي', 'وتقفل')} اليوم 🌙`,
+  (n: number, g: Say) => `${g('متناميش', 'متنامش')} عليهم، فاضلك ${stepsText(n)} 😴`,
+  (n: number, g: Say) => `${g('سيبي', 'سيب')} الموبايل، لسه ${stepsText(n)} 📵`,
+  (n: number) => `اليوم لسه ماخلصش، فاضلك ${stepsText(n)} 💛`,
 ]
 
 export const nightMessage = (left: Habit[], turn: number, voice: Voice): Message => {
