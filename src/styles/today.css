@@ -1,25 +1,26 @@
 /* Today */
-/* Typed, so the bars under the days can slide to a new value. */
-@property --r { syntax: '<number>'; inherits: true; initial-value: 0; }
+/* Everything here moves by transform and opacity alone, so the phone never lays out or paints again for it. */
 .actions { display: flex; gap: 0.5rem; }
 .actions .round { background: var(--mint); color: var(--green); }
 .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.25rem; }
 .strip button { display: grid; justify-items: center; gap: 0.25rem; padding: 0.5rem 0; border-radius: 1rem; }
 .strip span { font-size: 0.75rem; font-weight: 700; color: var(--soft); }
 .strip b { font-size: 1.0625rem; font-weight: 800; }
-.strip i { transition: --r 0.5s ease-out; width: 1.5rem; height: 0.375rem; border-radius: 1rem; background: linear-gradient(to right, var(--mid) calc(var(--r) * 100%), var(--track) 0); }
+.strip i { width: 1.5rem; height: 0.375rem; border-radius: 1rem; overflow: hidden; background: var(--track); }
+.strip i::before { content: ''; display: block; height: 100%; background: var(--mid); transform: scaleX(var(--r)); transform-origin: left; transition: transform 0.5s ease-out; }
 .strip [aria-pressed='true'] { background: var(--green); color: var(--on); }
 .strip [aria-pressed='true'] span { color: var(--on); }
-.strip [aria-pressed='true'] i { background: linear-gradient(to right, var(--on) calc(var(--r) * 100%), color-mix(in srgb, var(--on) 30%, transparent) 0); }
+.strip [aria-pressed='true'] i { background: color-mix(in srgb, var(--on) 30%, transparent); }
+.strip [aria-pressed='true'] i::before { background: var(--on); }
 
 .steps { display: flex; align-items: center; gap: 1rem; background: var(--sand); border-radius: 1.5rem; padding: 1rem 1.25rem; min-height: 5rem; }
 .steps small { color: var(--ink); }
 .steps b { display: block; font-size: 1.125rem; font-weight: 800; line-height: 1.3; }
 .steps.all { background: var(--mint); }
 .dots { position: relative; display: flex; align-items: flex-end; gap: 0.3125rem; flex: none; }
-.dots > i { --s: calc(0.75rem + var(--i) * 1.25rem); width: var(--s); height: var(--s); border-radius: 50%; background: var(--dot); transition: background 0.2s; }
+.dots > i { --s: calc(0.75rem + var(--i) * 1.25rem); width: var(--s); height: var(--s); border-radius: 50%; background: var(--dot); transform-origin: bottom; transition: transform 0.2s ease-out; }
 .dots .on { background: var(--mid); }
-.dots > .on { transform-origin: bottom; animation: hop 0.65s var(--wait) ease-in-out; }
+.dots > .on { animation: hop 0.65s var(--wait) ease-in-out; }
 /* Crouch, jump, land softly, and a small second bounce. */
 @keyframes hop {
   15% { transform: scale(1.18, 0.78); }
@@ -27,14 +28,35 @@
   62% { transform: scale(1.14, 0.84); }
   80% { transform: translateY(calc(var(--up) * 0.2)); }
 }
-.burst { position: absolute; inset: auto 1rem 1rem auto; pointer-events: none; }
-.burst b { position: absolute; width: 0.5rem; height: 0.5rem; margin: -0.25rem; border-radius: 50%; background: var(--mid); opacity: 0; animation: burst 0.9s 0.45s ease-out; }
+/* The new one starts pressed down, and stays so through the hush before the last wave. */
+.dots > .new { animation-name: leap; animation-fill-mode: backwards; }
+@keyframes leap {
+  from { transform: scale(1.25, 0.62); }
+  35% { transform: translateY(var(--up)) scale(0.9, 1.14); }
+  60% { transform: scale(1.16, 0.82); }
+  80% { transform: translateY(calc(var(--up) * 0.2)); }
+}
+/* One to go: it breathes and fidgets for a while, then rests, so nothing keeps running. */
+.dots > .last { animation: eager 2.4s 0.6s ease-in-out 6; }
+@keyframes eager {
+  35% { transform: scale(1.12); }
+  60% { transform: none; }
+  68% { transform: rotate(-4deg) scale(1.06, 0.94); }
+  76% { transform: translateY(-0.25rem); }
+  84% { transform: scale(1.06, 0.94); }
+  92% { transform: none; }
+}
+/* Holding a daily habit's circle presses the next dot down. A quick tap ends before it starts. */
+.steps:has(~ section [data-held='day']) .next { animation: none; transform: scale(1.25, 0.62); transition: transform 0.55s 0.12s ease-out; }
+/* The pieces sit where they land and open out as one, which is far lighter than moving each. */
+.burst { position: absolute; inset: auto 1rem 1rem auto; pointer-events: none; opacity: 0; animation: burst 0.9s 1s ease-out; }
+.burst b { position: absolute; width: 0.5rem; height: 0.5rem; margin: -0.25rem; border-radius: 50%; background: var(--mid); transform: translate(var(--x), var(--y)); }
 .burst b:nth-child(3n) { background: #e8b04b; }
 .burst b:nth-child(3n + 1) { background: #e58f7b; }
 @keyframes burst {
-  from { opacity: 1; transform: scale(0.4); }
+  from { opacity: 1; transform: scale(0.1); }
   60% { opacity: 1; }
-  to { opacity: 0; transform: translate(var(--x), var(--y)); }
+  to { opacity: 0; transform: rotate(20deg); }
 }
 
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; padding: 0 0.25rem; }
@@ -55,11 +77,20 @@
 .pips { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem; }
 .pips i { width: 0.625rem; height: 0.625rem; border-radius: 50%; border: 2px solid var(--mid); transition: transform 0.4s var(--spring); }
 .pips .on { background: var(--mid); transform: scale(1.15); }
-.tick { width: 2.125rem; height: 2.125rem; border-radius: 50%; border: 2.5px solid var(--ring); display: grid; place-items: center; color: transparent; flex: none; transition: transform 0.4s var(--spring), background 0.15s; }
+.pips.met i { animation: gather 0.9s 0.1s ease-in-out; }
+@keyframes gather {
+  40%, 55% { transform: translateX(calc(var(--to-middle) * 0.875rem)) scale(1.5); }
+  80% { transform: scale(1.3); }
+}
+.tick { width: 2.125rem; height: 2.125rem; border-radius: 50%; border: 2.5px solid var(--ring); display: grid; place-items: center; color: transparent; flex: none; transition: transform 0.4s var(--spring); }
 .tick .icon { width: 1.125rem; stroke-width: 3.5; transform: scale(0) rotate(-30deg); transition: transform 0.4s var(--spring); }
 :is([aria-checked='true'], [aria-pressed='true'], .pick:has(:checked)) .tick .icon { transform: none; }
 [aria-checked='true'] .tick, [aria-pressed='true'] .tick { background: var(--green); border-color: var(--green); color: var(--on); }
+.tick-area { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .tick-area:active .tick { transform: scale(0.8); }
+.tick-area .tick::before { content: ''; grid-area: 1 / 1; width: 1.8125rem; height: 1.8125rem; border-radius: 50%; background: var(--pale); transform: scale(0); }
+.tick-area .icon { grid-area: 1 / 1; position: relative; }
+.tick-area[data-held] .tick::before { transform: none; transition: transform 0.55s 0.12s ease-out; }
 .paused .habit { opacity: 0.75; }
 
 /* Suggesting an account */

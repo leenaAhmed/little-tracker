@@ -1,9 +1,10 @@
 import { Users } from 'lucide-react'
 import { HabitIcon } from '../../components/HabitIcon'
-import { Icon } from '../../components/Icon'
 import { daysBetween } from '../../domain/dates'
 import { goalProgress, isDone, type GoalProgress } from '../../domain/progress'
 import type { AppData, Day, Habit } from '../../domain/types'
+import { Pips } from './Pips'
+import { Tick } from './Tick'
 
 interface Props {
   habit: Habit
@@ -40,16 +41,10 @@ export function HabitRow({ habit, logs, day, today, shared, onToggle, onOpen }: 
         <span className="text">
           <b dir="auto">{habit.name}{shared && <Users className="shared-mark" aria-label="shared with a group" />}</b>
           {note && <small>{note}</small>}
-          {period !== 'day' && (
-            <span className="pips" aria-hidden="true">
-              {Array.from({ length: Math.max(target, count) }, (_, i) => <i key={i} className={i < count ? 'on' : ''} />)}
-            </span>
-          )}
+          {period !== 'day' && <Pips key={day} count={count} target={target} />}
         </span>
       </button>
-      <button className="tick-area" role="checkbox" aria-checked={done} aria-label={`${habit.name} done`} onClick={onToggle}>
-        <span className="tick"><Icon name="check" /></span>
-      </button>
+      <Tick name={habit.name} period={period} done={done} onToggle={onToggle} />
     </li>
   )
 }
