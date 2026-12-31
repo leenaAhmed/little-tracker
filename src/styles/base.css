@@ -24,6 +24,8 @@
   --axis: #d9d4c8;
   --tab: #cfe4dc;
   --dot: #fff;
+  /* Goes a little too far, then settles. */
+  --spring: cubic-bezier(0.3, 1.7, 0.5, 1);
   /* A day from nothing to almost everything. */
   --l0: #efece4;
   --l1: #dbeae5;

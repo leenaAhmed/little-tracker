@@ -1,7 +1,20 @@
 /* Profile */
-.me-row { display: flex; align-items: flex-end; gap: 0.875rem; }
-.me-row label { flex: 1; min-width: 0; font-weight: 750; font-size: 0.9375rem; }
-.me-row .face { width: 3.125rem; height: 3.125rem; font-size: 1.375rem; }
+.my-card { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 0.125rem; text-align: center; background: var(--mint); border-radius: 1.75rem; padding: 1.75rem 1.25rem 1.5rem; }
+.my-card > :not(.hills) { position: relative; }
+.my-card label { display: grid; justify-items: center; gap: 0.75rem; width: 100%; cursor: pointer; }
+.my-card p { font-weight: 650; color: var(--green); }
+.portrait { position: relative; }
+.portrait .face { width: 6rem; height: 6rem; font-size: 2.75rem; background: var(--green); color: var(--on); box-shadow: 0 0 0 0.3125rem var(--card); animation: pop 0.45s var(--spring); }
+.portrait .face svg { width: 2.75rem; height: 2.75rem; }
+.portrait .edit { position: absolute; inset: auto -0.25rem -0.125rem auto; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--card); color: var(--green); box-shadow: 0 2px 8px rgb(38 51 47 / 0.18); }
+.edit svg { width: 1rem; height: 1rem; }
+.my-card input { height: 2.75rem; margin: 0; padding: 0 0.5rem; border-color: transparent; background: transparent; text-align: center; font-size: 1.625rem; font-weight: 850; }
+.my-card input:focus { outline: none; border-color: var(--mid); background: var(--card); }
+/* The growing dots, large and quiet behind the face. */
+.hills i { position: absolute; border-radius: 50%; background: var(--mid); opacity: 0.14; }
+.hills i:nth-child(1) { width: 3rem; height: 3rem; left: 5%; bottom: -8%; }
+.hills i:nth-child(2) { width: 5.5rem; height: 5.5rem; left: -8%; top: -12%; }
+.hills i:nth-child(3) { width: 10rem; height: 10rem; right: -14%; top: -18%; }
 .back { display: flex; align-items: center; gap: 0.75rem; }
 .stack { display: grid; gap: 0.75rem; }
 .wide { justify-content: center; width: 100%; min-height: 3.125rem; padding: 0 1rem; }

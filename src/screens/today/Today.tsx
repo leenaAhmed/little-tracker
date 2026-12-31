@@ -58,7 +58,7 @@ export function Today({ today, day, openDay, openHabit, openReminders, openSignI
       <RemindersCard />
       <DayStrip data={data} today={today} day={day} openDay={openDay} />
       {day < addDays(today, -6) && <button className="link" onClick={() => openDay(today)}>Back to today</button>}
-      {daily.length > 0 && <DailySteps done={daily.filter((h) => isDone(logs, h.id, day)).length} total={daily.length} />}
+      {daily.length > 0 && <DailySteps key={day} done={daily.filter((h) => isDone(logs, h.id, day)).length} total={daily.length} />}
       {active.length === 0 && <p className="empty">No habits on this day. Add one from the Habits tab.</p>}
 
       {SECTIONS.map(({ period, title, pastTitle }) => {
